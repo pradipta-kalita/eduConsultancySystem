@@ -1,8 +1,8 @@
 package com.pol.blog_service.dto.blog;
 
+import com.pol.blog_service.entity.BlogStatus;
 import lombok.Data;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -12,12 +12,14 @@ public class BlogSummaryDTO {
     private String title;
     private String publishedAt;
     private String summary;
+    private BlogStatus status;
 
-    public BlogSummaryDTO(UUID id, String title, LocalDateTime publishedAt, String summary) {
+    public BlogSummaryDTO(UUID id, String title, LocalDateTime publishedAt, String summary, BlogStatus status) {
         this.id = id;
         this.title = title;
         this.publishedAt = publishedAt.toString();
         this.summary = summary;
+        this.status=status;
     }
 
 }

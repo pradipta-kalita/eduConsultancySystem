@@ -23,8 +23,8 @@ public class GlobalExceptionHandler {
         this.objectMapperConfig = objectMapperConfig;
     }
 
-    @ExceptionHandler(InvalidJwtException.class)
-    public Mono<Void> handleInvalidJwtException(ServerWebExchange exchange, InvalidJwtException ex){
+    @ExceptionHandler(JwtExceptions.class)
+    public Mono<Void> handleInvalidJwtException(ServerWebExchange exchange, JwtExceptions ex){
         return buildErrorResponse(exchange, ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 

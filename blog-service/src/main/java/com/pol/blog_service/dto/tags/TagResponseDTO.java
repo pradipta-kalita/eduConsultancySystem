@@ -14,5 +14,4 @@ import java.util.UUID;
 public class TagResponseDTO {
     private UUID id;
     private String tagName;
-    private Set<BlogSummaryDTO> blogs= new HashSet<>();
 }

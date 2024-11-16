@@ -25,11 +25,6 @@ public class TagsController {
         this.tagsService = tagsService;
     }
 
-    @PostMapping
-    public ResponseEntity<TagResponseDTO> createTag(@RequestBody @Valid TagRequestDTO tagRequestDTO){
-        return ResponseEntity.ok(tagsService.createTag(tagRequestDTO));
-    }
-
     @GetMapping
     public ResponseEntity<List<TagSummaryDTO>> getAllTags(){
         return ResponseEntity.ok(tagsService.getAllTags());
@@ -44,11 +39,6 @@ public class TagsController {
             @RequestParam(defaultValue = AppConstants.ORDER,required = false) String order
     ){
         return ResponseEntity.ok(tagsService.getBlogsByTagId(id,page,size,sortBy,order));
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteTagById(@PathVariable UUID id){
-        tagsService.deleteTagById(id);
     }
 
 }

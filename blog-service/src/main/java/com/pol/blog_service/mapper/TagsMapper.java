@@ -18,7 +18,6 @@ public class TagsMapper {
         return TagResponseDTO.builder()
                 .id(tag.getId())
                 .tagName(tag.getTagName())
-                .blogs(tag.getBlogs().stream().map(BlogMapper::toSummaryDTO).collect(Collectors.toSet()))
                 .build();
     }
 

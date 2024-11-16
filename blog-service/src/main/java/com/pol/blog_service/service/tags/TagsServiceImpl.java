@@ -57,7 +57,7 @@ public class TagsServiceImpl implements TagsService {
             sort= Sort.by(order.equalsIgnoreCase("asc")?Sort.Order.asc(sortFields[i]):Sort.Order.desc(sortFields[i]));
         }
         Pageable pageable = PageRequest.of(page,size,sort);
-        Page<BlogSummaryDTO> blogSummaryDTOPage = blogRepository.findAllBlogSummariesByTagId(id,pageable);
+        Page<BlogSummaryDTO> blogSummaryDTOPage = blogRepository.findPublishedBlogsByTagId(id,pageable);
         return TagPageResponseDTO.builder()
                 .blogs(blogSummaryDTOPage.getContent())
                 .currentPage(blogSummaryDTOPage.getNumber())

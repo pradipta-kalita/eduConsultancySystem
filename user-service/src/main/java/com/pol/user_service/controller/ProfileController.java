@@ -21,9 +21,9 @@ public class ProfileController {
 
     @GetMapping
     public ResponseEntity<UserDetailsDTO> getUserDetails(
-            @RequestHeader("Authorization") String authHeader
+            @RequestHeader("X-User-Id") String userId
     ){
-        return ResponseEntity.ok(profileService.getUserDetails(authHeader));
+        return ResponseEntity.ok(profileService.getUserDetails(userId));
     }
 
 }

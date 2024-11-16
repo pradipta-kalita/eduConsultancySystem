@@ -14,9 +14,13 @@ import java.util.UUID;
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmail(String email);
 
-    @Query("SELECT new com.pol.user_service.dto.user.UserDetailsDTO(u.id, u.firstName, u.lastName, u.username, u.email) " +
+    @Query("SELECT new com.pol.user_service.dto.user.UserDetailsDTO(u.firstName, u.lastName, u.username, u.email) " +
             "FROM User u WHERE u.email = :email")
     Optional<UserDetailsDTO> getUserDetailsByEmail(@Param("email") String email);
+
+    @Query("SELECT new com.pol.user_service.dto.user.UserDetailsDTO(u.firstName, u.lastName, u.username, u.email) " +
+            "FROM User u WHERE u.id = :id")
+    Optional<UserDetailsDTO> getUserDetailsById(@Param("id") UUID id);
 
     boolean existsByEmail(String email);
 

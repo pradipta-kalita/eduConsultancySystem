@@ -18,75 +18,59 @@ import java.util.List;
 @Configuration
 public class GatewayConfig {
 
-    private final List<String> ADMIN_ONLY = List.of("ADMIN");
-    private final List<String> STUDENT_ONLY = List.of("STUDENT");
-    private final List<String> PARENT_ONLY = List.of("PARENT");
-    private final List<String> ALL_ROLES = List.of("STUDENT","PARENT","ADMIN");
-
     private final JwtService jwtService;
 
     public GatewayConfig(JwtService jwtService) {
         this.jwtService = jwtService;
     }
 
+    private JwtAuthorizationFilter getJwtAuthorizationFilter(List<String> roles) {
+        return new JwtAuthorizationFilter(jwtService, roles);
+    }
+
     @Bean
-    public RouteLocator myRoutes(RouteLocatorBuilder builder){
+    public RouteLocator myRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
-                .route("auth_route", r->r.path("/auth/**")
-                                .filters(f->f.addRequestHeader("gateway","working"))
-                        .uri("lb://USER-SERVICE"))
-                .route("swagger_ui",r->r.path("/swagger-ui/index.html")
-                        .uri("lb://USER-SERVICE")
-                )
-                .route("user_profile",r->r.path("/profile")
-                        .uri("lb://USER-SERVICE")
-                )
-                .route("blog_service",r->r.path("/blogs/**","/tags/**")
-                        .uri("lb://BLOG-SERVICE")
-                )
+                .route("auth_route", r -> r.path("/auth/**")
+                        .filters(f ->
+                                f.rewritePath("/auth(?<segment>/?.*)", "/user-service/auth${segment}"))
+                        .uri(USER_SERVICE_LB))
+
+                .route("user_service_swagger_ui", r -> r.path("/swagger-ui/index.html")
+                        .filters(f ->
+                                f.rewritePath("(?<segment>/?.*)", "/user-service${segment}"))
+                        .uri(USER_SERVICE_LB))
+
+                .route("user_profile", r -> r.path("/profile")
+                        .filters(f -> f
+                                .rewritePath("/profile(?<segment>/?.*)", "/user-service/profile${segment}")
+                                .filter(getJwtAuthorizationFilter(ALL_ROLES)))
+                        .uri(USER_SERVICE_LB))
+
+                .route("blog_service_blogs", r -> r.path("/blogs/**")
+                        .filters(f -> f.rewritePath("/blogs(?<segment>/?.*)", "/blog-service/blogs${segment}"))
+                        .uri(BLOG_SERVICE_LB))
+
+                .route("blog_service_tags", r -> r.path("/tags/**")
+                        .filters(f -> f.rewritePath("/tags(?<segment>/?.*)", "/blog-service/tags${segment}"))
+                        .uri(BLOG_SERVICE_LB))
+
+                .route("blog_service_admin", r -> r.path("/admin/**")
+                        .filters(f ->
+                                f.rewritePath("/admin(?<segment>/?.*)", "/blog-service/admin${segment}")
+                                        .filter(getJwtAuthorizationFilter(ADMIN_ONLY))
+                        )
+                        .uri(BLOG_SERVICE_LB))
                 .build();
+
     }
 
-    private Mono<Void> jwtAuthFilter(ServerWebExchange exchange, GatewayFilterChain chain, List<String> requiredRoles){
-        String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        if(authHeader == null || !authHeader.startsWith("Bearer ")){
-            return authFailureResponse(exchange,
-                    "Unauthorized: Token is missing or invalid",
-                    HttpStatus.UNAUTHORIZED.value());
-        }
+    private static final List<String> ADMIN_ONLY = List.of("ADMIN");
+    private static final List<String> STUDENT_ONLY = List.of("STUDENT");
+    private static final List<String> PARENT_ONLY = List.of("PARENT");
+    private static final List<String> ALL_ROLES = List.of("STUDENT", "PARENT", "ADMIN");
 
-        String token = authHeader.substring(7);
-        if(jwtService.isTokenExpired(token)){
-            return authFailureResponse(exchange,"JWT token is expired",HttpStatus.FORBIDDEN.value());
-        }
-        List<String> roles;
-        try {
-            roles = jwtService.extractRoles(token);
-        } catch (RuntimeException e) {
-            return authFailureResponse(exchange, e.getMessage(),HttpStatus.UNAUTHORIZED.value());
-        }
-        if((roles == null) || !hasRequiredRole(roles,requiredRoles)){
-            return authFailureResponse(exchange,
-                    "Forbidden: You do not have the required permission",
-                    HttpStatus.FORBIDDEN.value());
-        }
-        return chain.filter(exchange);
-    }
-
-    private boolean hasRequiredRole(List<String> userRoles, List<String> requiredRoles){
-        for(String requiredRole: requiredRoles){
-            if(userRoles.contains(requiredRole)){
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private Mono<Void> authFailureResponse(ServerWebExchange exchange, String message,Integer statusCode){
-        exchange.getResponse().setRawStatusCode(statusCode);
-        return exchange.getResponse()
-                .writeWith(Mono.just(exchange.getResponse()
-                        .bufferFactory()
-                        .wrap(message.getBytes())));
-    }
+    private static final String USER_SERVICE_LB = "lb://USER-SERVICE";
+    private static final String BLOG_SERVICE_LB = "lb://BLOG-SERVICE";
 }
+

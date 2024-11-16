@@ -23,6 +23,7 @@ public class BlogRequestDTO {
     private String content;
 
     @Size(max = 10, message = "You can add up to 10 tags only.")
+    @NotNull(message = "You need to provide at least one tag.")
     private Set<UUID> tagIds;
 
     @NotNull(message = "Please set the status of the blog post.")

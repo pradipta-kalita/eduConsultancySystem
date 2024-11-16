@@ -16,4 +16,8 @@ public class UserRoleService {
         return userRoleRepository.findByRoleName(String.valueOf(UserRoleEnum.STUDENT))
                 .orElseThrow(() -> new RuntimeException("Default role ROLE_USER not found"));
     }
+
+    public UserRole getAdminRole(){
+        return userRoleRepository.findByRoleName(String.valueOf(UserRoleEnum.ADMIN)).orElseThrow(()-> new RuntimeException("role for admin not found"));
+    }
 }

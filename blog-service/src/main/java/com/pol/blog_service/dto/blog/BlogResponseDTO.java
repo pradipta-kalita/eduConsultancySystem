@@ -1,8 +1,6 @@
 package com.pol.blog_service.dto.blog;
 
 import com.pol.blog_service.dto.tags.TagSummaryDTO;
-import com.pol.blog_service.entity.BlogStatus;
-import com.pol.blog_service.entity.Tags;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

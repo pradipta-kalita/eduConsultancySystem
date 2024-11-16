@@ -27,6 +27,11 @@ public class BlogMapper {
     }
 
     public static BlogSummaryDTO toSummaryDTO(Blog blog){
-        return new BlogSummaryDTO(blog.getId(),blog.getTitle(),blog.getPublishedAt(),blog.getSummary());
+        return new BlogSummaryDTO(blog.getId()
+                ,blog.getTitle()
+                ,blog.getPublishedAt()
+                ,blog.getSummary(),
+                blog.getStatus()
+        );
     }
 }

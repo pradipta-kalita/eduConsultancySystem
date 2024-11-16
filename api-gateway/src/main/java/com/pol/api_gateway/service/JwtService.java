@@ -1,13 +1,11 @@
 package com.pol.api_gateway.service;
 
-import com.pol.api_gateway.exception.InvalidJwtException;
+import com.pol.api_gateway.exception.JwtExceptions;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -29,6 +27,10 @@ public class JwtService {
 
     public List<String> extractRoles(String token) {
         return extractClaim(token, claims -> claims.get("roles", List.class));
+    }
+
+    public String extractUserId(String token){
+        return extractClaim(token,claims -> claims.get("userId",String.class));
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -58,7 +60,7 @@ public class JwtService {
                     .getBody();
             return claims;
         } catch (Exception e){
-            throw new InvalidJwtException("Invalid JWT token");
+            throw new JwtExceptions("Invalid JWT token");
         }
     }
 

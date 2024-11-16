@@ -37,7 +37,7 @@ public class BlogServiceImpl implements BlogService{
     public BlogResponseDTO createBlog(BlogRequestDTO blogRequestDTO){
         Blog blog = BlogMapper.toEntity(blogRequestDTO);
         blog.setTags(new HashSet<>(tagsRepository.findAllById(blogRequestDTO.getTagIds())));
-        blog.setPublishedAt(blogRequestDTO.getStatus()== BlogStatus.PUBLISHED? LocalDateTime.now():null);
+        blog.setPublishedAt(LocalDateTime.now());
         return BlogMapper.toResponseDTO(blogRepository.save(blog));
     }
 
@@ -54,7 +54,8 @@ public class BlogServiceImpl implements BlogService{
 
     @Override
     public BlogResponseDTO getBlogById(UUID id){
-        Blog blog = blogRepository.findById(id).orElseThrow(()->new EntityNotFound("Blog not found with id: "+id));
+        Blog blog = blogRepository.findByIdAndStatusWithTags(id,BlogStatus.PUBLISHED).orElseThrow(()->new EntityNotFound("Blog not found with id: "+id));
+        System.out.println(blog);
         return BlogMapper.toResponseDTO(blog);
     }
 

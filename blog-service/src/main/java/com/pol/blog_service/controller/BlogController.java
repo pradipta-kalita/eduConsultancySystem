@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@Tag(name = "Blog Management", description = "Operations related to blog management")
 @RequestMapping("/blogs")
 public class BlogController {
 
@@ -31,13 +30,8 @@ public class BlogController {
     }
 
     @GetMapping("/hello")
-    @Operation(summary = "Get User by ID", description = "Fetch a user by their unique ID")
     public String hello(){
-        return "HELLO";
-    }
-    @PostMapping
-    public ResponseEntity<BlogResponseDTO> createBlog(@RequestBody @Valid BlogRequestDTO blogRequestDTO){
-        return ResponseEntity.ok(blogService.createBlog(blogRequestDTO));
+        return "Hello Guest users";
     }
 
     @GetMapping("/{id}")
@@ -53,17 +47,6 @@ public class BlogController {
             @RequestParam(defaultValue = AppConstants.ORDER,required = false) String order
     ){
         return ResponseEntity.ok(blogService.getAllBlogs(page,size,sortBy,order));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<BlogResponseDTO> updateBlogById(@PathVariable UUID id, @RequestBody @Valid BlogRequestDTO blogRequestDTO){
-        return ResponseEntity.ok(blogService.updateBlog(blogRequestDTO,id));
-    }
-
-
-    @DeleteMapping("{id}")
-    public void deleteBlogById(@PathVariable UUID id){
-        blogService.deleteBlogById(id);
     }
 
     @GetMapping("/search")

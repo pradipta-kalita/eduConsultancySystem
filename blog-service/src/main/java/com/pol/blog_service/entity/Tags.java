@@ -27,7 +27,7 @@ public class Tags {
     @Column(unique = true,nullable = false)
     private String slug ;
 
-    @ManyToMany(mappedBy = "tags", fetch = FetchType.LAZY)
+    @ManyToMany(mappedBy = "tags", fetch = FetchType.EAGER)
     private Set<Blog> blogs;
 
     @PrePersist

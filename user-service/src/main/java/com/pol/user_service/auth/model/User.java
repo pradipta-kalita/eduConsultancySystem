@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @Builder
 @Data
 @Table(name = "users")
-public class User implements UserDetails {
+public class User implements CustomUserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
