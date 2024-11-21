@@ -1,15 +1,16 @@
 package com.pol.payment_service.controller;
 
-import com.pol.payment_service.dto.PaymentResponse;
+import com.pol.payment_service.client.ProductFeignClient;
+import com.pol.payment_service.dto.CoursePriceDTO;
+import com.pol.payment_service.dto.PaymentRequestDTO;
 import com.pol.payment_service.service.PaymentService;
 import com.razorpay.*;
-import org.json.JSONObject;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/payments")
@@ -17,10 +18,10 @@ import java.util.Map;
 public class PaymentController {
 
     private final PaymentService paymentService;
-    private final RazorpayClient razorpay;
-    public PaymentController(PaymentService paymentService, RazorpayClient razorpay) {
+    private final ProductFeignClient productFeignClient;
+    public PaymentController(PaymentService paymentService, ProductFeignClient productFeignClient) {
         this.paymentService = paymentService;
-        this.razorpay = razorpay;
+        this.productFeignClient = productFeignClient;
     }
 
     @Value("${razorpay.key_secret}")
@@ -31,37 +32,23 @@ public class PaymentController {
         return  "WORKING";
     }
 
-    @PostMapping("/create-order")
-    public Order createOrder() {
+    @PostMapping("/create")
+    public com.pol.payment_service.entity.Payment createOrder(@RequestBody @Valid PaymentRequestDTO paymentRequestDTO) {
         try {
-            return paymentService.createOrder();
+            return paymentService.createOrder(paymentRequestDTO);
         } catch (RazorpayException e) {
             throw new RuntimeException("ORDER WENT WRONG");
         }
     }
 
+    @PostMapping("/test/{id}")
+    public CoursePriceDTO test(@PathVariable UUID id){
+        return productFeignClient.getCoursePriceById(id);
+    }
+
     @PostMapping("/verify")
-    public String verifyPayment(@RequestBody Map<String, String> paymentDetails) {
-        try {
-            String razorpayPaymentId = paymentDetails.get("razorpay_payment_id");
-            String orderId = paymentDetails.get("orderId");  // Order ID from the frontend
-            System.out.println(paymentDetails);
-
-            Payment payment = razorpay.payments.fetch(razorpayPaymentId);
-            System.out.println(payment);
-            // Check if the payment was successful
-            if ("captured".equals(payment.get("status"))) {
-                // If payment is successful, you can fetch order details from the Razorpay API if needed
-                // e.g., razorpayClient.Order.fetch(orderId);
-                // And perform any further logic (like saving to the database, etc.)
-
-                return "Payment Verified Successfully";
-            } else {
-                return "Payment Verification Failed";
-            }
-        } catch (Exception e) {
-            return "Error during verification: " + e.getMessage();
-        }
+    public String verifyPayment(@RequestBody Map<String, String> paymentDetails) throws RazorpayException {
+        return paymentService.updateOrder(paymentDetails);
     }
 
 

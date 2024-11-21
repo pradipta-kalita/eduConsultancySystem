@@ -1,5 +1,5 @@
 server:
-  port: 8090
+  port: 8084
   servlet:
     context-path: /payment-service
 
