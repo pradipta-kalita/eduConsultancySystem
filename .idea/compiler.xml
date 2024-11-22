@@ -9,6 +9,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="config-server" />
         <module name="payment-service" />
+        <module name="email-service" />
         <module name="api-gateway" />
         <module name="product-service" />
         <module name="user-service" />
@@ -19,6 +20,7 @@
     <bytecodeTargetLevel>
       <module name="openfeign-produces" target="23" />
       <module name="openfeign-test" target="23" />
+      <module name="shared-events" target="23" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
@@ -26,11 +28,13 @@
       <module name="api-gateway" options="-parameters" />
       <module name="blog-service" options="-parameters" />
       <module name="config-server" options="-parameters" />
+      <module name="email-service" options="-parameters" />
       <module name="openfeign-produces" options="-parameters" />
       <module name="openfeign-test" options="-parameters" />
       <module name="payment-service" options="-parameters" />
       <module name="product-service" options="-parameters" />
       <module name="service-registry" options="-parameters" />
+      <module name="shared-events" options="-parameters" />
       <module name="user-service" options="-parameters" />
     </option>
   </component>

@@ -13,12 +13,15 @@
         <option value="$PROJECT_DIR$/payment-service/pom.xml" />
         <option value="$PROJECT_DIR$/openfeign-test/pom.xml" />
         <option value="$PROJECT_DIR$/openfeign-produces/pom.xml" />
+        <option value="$PROJECT_DIR$/shared-events/pom.xml" />
+        <option value="$PROJECT_DIR$/email-service/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">
       <set>
         <option value="$PROJECT_DIR$/openfeign-produces/pom.xml" />
         <option value="$PROJECT_DIR$/openfeign-test/pom.xml" />
+        <option value="$PROJECT_DIR$/shared-events/pom.xml" />
       </set>
     </option>
   </component>

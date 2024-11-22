@@ -8,6 +8,7 @@ import com.pol.user_service.auth.model.User;
 import com.pol.user_service.auth.model.UserRole;
 import com.pol.user_service.auth.repository.UserRepository;
 import com.pol.user_service.auth.repository.UserRoleRepository;
+import com.pol.user_service.config.KafkaConfig;
 import com.pol.user_service.constants.UserRoleConstants;
 import com.pol.user_service.exception.customExceptions.DatabaseAccessException;
 import com.pol.user_service.exception.customExceptions.UserAlreadyExists;
@@ -16,6 +17,7 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -34,7 +36,7 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final AuthenticationManager authenticationManager;
     private final UserRoleService userRoleService;
-    private final ResendService resendService;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public AuthResponseDTO register(RegisterRequestDTO registerRequestDTO){
         if(userRepository.existsByEmail(registerRequestDTO.getEmail())){
@@ -54,7 +56,7 @@ public class AuthService {
                 .build();
         try {
             User savedUser = userRepository.save(user);
-            resendService.sendWelcomeEmail(savedUser.getEmail(),"WELCOME "+savedUser.getFirstName()+" "+savedUser.getLastName(),registerRequestDTO.getUsername());
+            kafkaTemplate.send("user-registered-topic",savedUser);
             var accessToken = jwtService.generateToken(savedUser);
             var refreshToken = refreshTokenService.createRefreshToken(savedUser.getEmail());
             return AuthResponseDTO.builder()

@@ -50,6 +50,4 @@ public class PaymentController {
     public String verifyPayment(@RequestBody Map<String, String> paymentDetails) throws RazorpayException {
         return paymentService.updateOrder(paymentDetails);
     }
-
-
 }
