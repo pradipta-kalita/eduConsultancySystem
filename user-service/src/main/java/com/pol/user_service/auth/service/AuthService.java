@@ -7,12 +7,9 @@ import com.pol.user_service.auth.dto.RegisterRequestDTO;
 import com.pol.user_service.auth.model.User;
 import com.pol.user_service.auth.model.UserRole;
 import com.pol.user_service.auth.repository.UserRepository;
-import com.pol.user_service.auth.repository.UserRoleRepository;
-import com.pol.user_service.config.KafkaConfig;
-import com.pol.user_service.constants.UserRoleConstants;
 import com.pol.user_service.exception.customExceptions.DatabaseAccessException;
 import com.pol.user_service.exception.customExceptions.UserAlreadyExists;
-import com.pol.user_service.service.ResendService;
+import com.pol.user_service.schema.avro.UserRegisteredEvent;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
@@ -56,7 +53,10 @@ public class AuthService {
                 .build();
         try {
             User savedUser = userRepository.save(user);
-            kafkaTemplate.send("user-registered-topic",savedUser);
+            UserRegisteredEvent newUserRegisteredEvent = new UserRegisteredEvent();
+            newUserRegisteredEvent.setEmail(savedUser.getEmail());
+            newUserRegisteredEvent.setName(savedUser.getUsername());
+            kafkaTemplate.send("user-registered-topic",newUserRegisteredEvent);
             var accessToken = jwtService.generateToken(savedUser);
             var refreshToken = refreshTokenService.createRefreshToken(savedUser.getEmail());
             return AuthResponseDTO.builder()
