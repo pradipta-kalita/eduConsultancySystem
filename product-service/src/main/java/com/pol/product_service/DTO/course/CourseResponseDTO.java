@@ -18,4 +18,7 @@ public class CourseResponseDTO {
     private String summary;
     private BigDecimal price;
     private CategoryResponseDTO category;
+    private String instructor;
+    private UUID instructorId;
+
 }

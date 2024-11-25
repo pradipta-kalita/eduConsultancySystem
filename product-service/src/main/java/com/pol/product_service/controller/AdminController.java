@@ -53,18 +53,23 @@ public class AdminController {
 
 
     @PostMapping("/courses")
-    public ResponseEntity<CourseResponseDTO> CreateCourse(@RequestBody @Valid CourseRequestDTO courseRequestDTO){
-        return ResponseEntity.ok(courseService.createCourse(courseRequestDTO));
+    public ResponseEntity<CourseResponseDTO> CreateCourse(@RequestBody @Valid CourseRequestDTO courseRequestDTO,
+                                                          @RequestHeader("X-User-Id") String userId,
+                                                          @RequestHeader("X-User-Name") String username){
+        return ResponseEntity.ok(courseService.createCourse(courseRequestDTO,userId,username));
     }
 
     @PutMapping("/courses/{id}")
-    public ResponseEntity<CourseResponseDTO> updateCourseById(@PathVariable UUID id,@RequestBody @Valid CourseRequestDTO courseRequestDTO){
-        return ResponseEntity.ok(courseService.updateCourseById(id,courseRequestDTO));
+    public ResponseEntity<CourseResponseDTO> updateCourseById(@PathVariable UUID id,
+                                                              @RequestBody @Valid CourseRequestDTO courseRequestDTO,
+                                                              @RequestHeader("X-User-Id") String userId){
+        return ResponseEntity.ok(courseService.updateCourseById(id,courseRequestDTO,userId));
     }
 
     @DeleteMapping("/courses/{id}")
-    public void deleteCourseById(@PathVariable UUID id){
-        courseService.deleteCourseById(id);
+    public void deleteCourseById(@PathVariable UUID id,
+                                 @RequestHeader("X-User-Id") String userId){
+        courseService.deleteCourseById(id,userId);
     }
 
 }

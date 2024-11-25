@@ -13,13 +13,17 @@ public class BlogSummaryDTO {
     private String publishedAt;
     private String summary;
     private BlogStatus status;
+    private String author;
+    private UUID authorId;
 
-    public BlogSummaryDTO(UUID id, String title, LocalDateTime publishedAt, String summary, BlogStatus status) {
+    public BlogSummaryDTO(UUID id, String title, LocalDateTime publishedAt, String summary, BlogStatus status,String author,UUID authorId) {
         this.id = id;
         this.title = title;
         this.publishedAt = publishedAt.toString();
         this.summary = summary;
         this.status=status;
+        this.author=author;
+        this.authorId=authorId;
     }
 
 }

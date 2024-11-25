@@ -35,6 +35,12 @@ public class Course{
     @Column(nullable = false)
     private BigDecimal price;
 
+    @Column(nullable = false)
+    private String instructor;
+
+    @Column(nullable = false)
+    private UUID instructorId;
+
     @JsonBackReference
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id")

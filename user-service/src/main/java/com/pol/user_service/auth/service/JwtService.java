@@ -8,6 +8,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -21,7 +22,6 @@ public class JwtService {
 
     @Value("${jwt.expiration}")
     private long jwtExpiration;
-
     // extract username from jwt
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -61,8 +61,10 @@ public class JwtService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
         String id = userDetails.getId().toString();
+        String name = userDetails.getFullname();
         extraClaims.put("roles", roles);
         extraClaims.put("userId",id);
+        extraClaims.put("name",name);
         return Jwts
                 .builder()
                 .setClaims(extraClaims)

@@ -19,5 +19,7 @@ public class BlogResponseDTO {
     private String title;
     private String content;
     private String publishedAt;
+    private String author;
+    private UUID authorId;
     private Set<TagSummaryDTO> tags= new HashSet<>();
 }

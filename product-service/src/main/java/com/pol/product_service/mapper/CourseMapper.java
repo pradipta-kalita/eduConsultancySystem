@@ -25,6 +25,8 @@ public class CourseMapper {
                 .description(course.getDescription())
                 .summary(course.getSummary())
                 .price(course.getPrice())
+                .instructor(course.getInstructor())
+                .instructorId(course.getInstructorId())
                 .category(course.getCategory()==null?null:CategoryMapper.toResponseDTO(course.getCategory()))
                 .build();
     }

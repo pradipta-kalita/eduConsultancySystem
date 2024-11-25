@@ -21,17 +21,10 @@ public class BlogMapper {
                 .id(blog.getId())
                 .title(blog.getTitle())
                 .content(blog.getContent())
+                .author(blog.getAuthor())
+                .authorId(blog.getAuthorId())
                 .publishedAt(blog.getPublishedAt().toString())
                 .tags(blog.getTags().stream().map(TagsMapper::toSummaryDTO).collect(Collectors.toSet()))
                 .build();
-    }
-
-    public static BlogSummaryDTO toSummaryDTO(Blog blog){
-        return new BlogSummaryDTO(blog.getId()
-                ,blog.getTitle()
-                ,blog.getPublishedAt()
-                ,blog.getSummary(),
-                blog.getStatus()
-        );
     }
 }

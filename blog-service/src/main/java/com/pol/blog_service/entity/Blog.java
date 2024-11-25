@@ -33,6 +33,10 @@ public class Blog {
     @Column(length = 255)
     private String summary;
 
+    private String author;
+
+    private UUID authorId;
+
     @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "blog_tags",

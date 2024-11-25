@@ -20,7 +20,7 @@ import java.util.UUID;
 public interface BlogRepository extends JpaRepository<Blog, UUID> {
 
     @Query(
-            "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status) " +
+            "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status, b.author, b.authorId) " +
                     "FROM Blog b " +
                     "JOIN b.tags t " +
                     "WHERE t.id = :tagId " +
@@ -38,7 +38,7 @@ public interface BlogRepository extends JpaRepository<Blog, UUID> {
 //    Optional<BlogResponseDTO> findBlogByIdWithTags(@Param("blogId") UUID blogId);
 
     @Query(
-            "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status) " +
+            "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status, b.author, b.authorId) " +
             "FROM Blog b " +
             "WHERE LOWER(b.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "OR LOWER(b.content) LIKE LOWER(CONCAT('%', :keyword, '%'))"  +
@@ -48,7 +48,7 @@ public interface BlogRepository extends JpaRepository<Blog, UUID> {
 
 
     @Query(
-            "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status) " +
+            "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status, b.author, b.authorId) " +
             "FROM Blog b " +
             "WHERE b.status= com.pol.blog_service.entity.BlogStatus.PUBLISHED"
     )

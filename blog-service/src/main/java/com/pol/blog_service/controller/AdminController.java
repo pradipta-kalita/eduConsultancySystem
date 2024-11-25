@@ -25,18 +25,23 @@ public class AdminController {
     }
 
     @PostMapping("/blogs")
-    public ResponseEntity<BlogResponseDTO> createBlog(@RequestBody @Valid BlogRequestDTO blogRequestDTO){
-        return ResponseEntity.ok(blogService.createBlog(blogRequestDTO));
+    public ResponseEntity<BlogResponseDTO> createBlog(@RequestBody @Valid BlogRequestDTO blogRequestDTO,
+                                                      @RequestHeader("X-User-Id") String userId,
+                                                      @RequestHeader("X-User-Name") String username){
+        return ResponseEntity.ok(blogService.createBlog(blogRequestDTO,userId,username));
     }
 
     @PutMapping("/blogs/{id}")
-    public ResponseEntity<BlogResponseDTO> updateBlogById(@PathVariable UUID id, @RequestBody @Valid BlogRequestDTO blogRequestDTO){
-        return ResponseEntity.ok(blogService.updateBlog(blogRequestDTO,id));
+    public ResponseEntity<BlogResponseDTO> updateBlogById(@PathVariable UUID id,
+                                                          @RequestBody @Valid BlogRequestDTO blogRequestDTO,
+                                                          @RequestHeader("X-User-Id") String userId){
+        return ResponseEntity.ok(blogService.updateBlog(blogRequestDTO,id,userId));
     }
 
     @DeleteMapping("/blogs/{id}")
-    public void deleteBlogById(@PathVariable UUID id){
-        blogService.deleteBlogById(id);
+    public void deleteBlogById(@PathVariable UUID id,
+                               @RequestHeader("X-User-Id") String userId){
+        blogService.deleteBlogById(id,userId);
     }
 
 

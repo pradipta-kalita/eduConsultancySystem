@@ -33,6 +33,10 @@ public class JwtService {
         return extractClaim(token,claims -> claims.get("userId",String.class));
     }
 
+    public String extractFullName(String token){
+        return extractClaim(token,claims -> claims.get("name",String.class));
+    }
+
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);

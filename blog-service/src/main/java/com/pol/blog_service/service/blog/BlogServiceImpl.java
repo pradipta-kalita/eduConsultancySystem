@@ -7,6 +7,7 @@ import com.pol.blog_service.dto.blog.BlogSummaryDTO;
 import com.pol.blog_service.entity.Blog;
 import com.pol.blog_service.entity.BlogStatus;
 import com.pol.blog_service.exception.customExceptions.EntityNotFound;
+import com.pol.blog_service.exception.customExceptions.UnauthorizedActionException;
 import com.pol.blog_service.mapper.BlogMapper;
 import com.pol.blog_service.repository.BlogRepository;
 import com.pol.blog_service.repository.TagsRepository;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
-import java.util.List;
 import java.util.UUID;
 
 
@@ -34,16 +34,21 @@ public class BlogServiceImpl implements BlogService{
     }
 
     @Override
-    public BlogResponseDTO createBlog(BlogRequestDTO blogRequestDTO){
+    public BlogResponseDTO createBlog(BlogRequestDTO blogRequestDTO,String userId, String username){
         Blog blog = BlogMapper.toEntity(blogRequestDTO);
         blog.setTags(new HashSet<>(tagsRepository.findAllById(blogRequestDTO.getTagIds())));
         blog.setPublishedAt(LocalDateTime.now());
+        blog.setAuthor(username);
+        blog.setAuthorId(UUID.fromString(userId));
         return BlogMapper.toResponseDTO(blogRepository.save(blog));
     }
 
     @Override
-    public BlogResponseDTO updateBlog(BlogRequestDTO blogRequestDTO,UUID id){
+    public BlogResponseDTO updateBlog(BlogRequestDTO blogRequestDTO,UUID id,String userId){
         Blog blog = blogRepository.findById(id).orElseThrow(()->new EntityNotFound("Blog not found with id: "+id));
+        if(!UUID.fromString(userId).equals(blog.getAuthorId())){
+            throw new UnauthorizedActionException("You are not authorized to delete this blog.");
+        }
         blog.setTitle(blogRequestDTO.getTitle());
         blog.setContent(blogRequestDTO.getContent());
         blog.setStatus(blogRequestDTO.getStatus());
@@ -60,8 +65,11 @@ public class BlogServiceImpl implements BlogService{
     }
 
     @Override
-    public void deleteBlogById(UUID id){
-        Blog blog = blogRepository.findById(id).orElseThrow(()->new EntityNotFound("Blog not found with id: "+id));
+    public void deleteBlogById(UUID id,String userId){
+        Blog blog = blogRepository.findById(id).orElseThrow(()->new EntityNotFound("Blog not found with id : "+id));
+        if(!UUID.fromString(userId).equals(blog.getAuthorId())){
+            throw new UnauthorizedActionException("You are not authorized to delete this blog.");
+        }
         blogRepository.deleteById(id);
     }
 

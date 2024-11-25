@@ -3,6 +3,9 @@ package com.pol.product_service.service;
 import com.pol.product_service.DTO.course.*;
 import com.pol.product_service.entity.Course;
 import com.pol.product_service.entity.CourseStatus;
+import com.pol.product_service.exceptions.customExceptions.CategoryNotFoundException;
+import com.pol.product_service.exceptions.customExceptions.CourseNotFoundException;
+import com.pol.product_service.exceptions.customExceptions.UnauthorizedActionException;
 import com.pol.product_service.mapper.CourseMapper;
 import com.pol.product_service.repository.CategoryRepository;
 import com.pol.product_service.repository.CourseRepository;
@@ -26,17 +29,19 @@ public class CourseService {
         this.categoryRepository = categoryRepository;
     }
 
-    public CourseResponseDTO createCourse(CourseRequestDTO courseRequestDTO){
+    public CourseResponseDTO createCourse(CourseRequestDTO courseRequestDTO,String userId,String username){
         Course course = CourseMapper.toEntity(courseRequestDTO);
+        course.setInstructor(username);
+        course.setInstructorId(UUID.fromString(userId));
         course.setCategory(categoryRepository.findById(courseRequestDTO.getCategoryId())
-                .orElseThrow(()->new RuntimeException("Category not found with id : "+courseRequestDTO.getCategoryId())));
+                .orElseThrow(()->new CourseNotFoundException("Category not found with id : "+courseRequestDTO.getCategoryId())));
         return CourseMapper.toResponseDTO(courseRepository.save(course));
     }
 
     public CourseResponseDTO getCourseById(UUID id){
         return CourseMapper.toResponseDTO(
                 courseRepository.findById(id).orElseThrow(
-                        ()->new RuntimeException("Course not found with id : "+id)));
+                        ()->new CourseNotFoundException("Course not found with id : "+id)));
     }
 
     public CoursePriceDTO getCoursePriceById(UUID id){
@@ -44,21 +49,27 @@ public class CourseService {
     }
 
     @Transactional
-    public void deleteCourseById(UUID id){
-        Course course = courseRepository.findById(id).orElseThrow(()->new RuntimeException("Course not found with id : "+id));
+    public void deleteCourseById(UUID id,String userId){
+        Course course = courseRepository.findById(id).orElseThrow(()->new CourseNotFoundException("Course not found with id : "+id));
+        if(!UUID.fromString(userId).equals(course.getInstructorId())){
+            throw new UnauthorizedActionException("You are not authorized to delete this blog.");
+        }
         course.setCategory(null);
         courseRepository.save(course);
         courseRepository.deleteById(id);
     }
 
-    public CourseResponseDTO updateCourseById(UUID id, CourseRequestDTO courseRequestDTO){
-        Course course = courseRepository.findById(id).orElseThrow(()->new RuntimeException("Course not found with id : "+id));
+    public CourseResponseDTO updateCourseById(UUID id, CourseRequestDTO courseRequestDTO,String userId){
+        Course course = courseRepository.findById(id).orElseThrow(()->new CourseNotFoundException("Course not found with id : "+id));
+        if(!UUID.fromString(userId).equals(course.getInstructorId())){
+            throw new UnauthorizedActionException("You are not authorized to delete this blog.");
+        }
         course.setTitle(courseRequestDTO.getTitle());
         course.setDescription(courseRequestDTO.getDescription());
         course.setSummary(courseRequestDTO.getSummary());
         course.setPrice(courseRequestDTO.getPrice());
         course.setCategory(categoryRepository.findById(courseRequestDTO.getCategoryId())
-                .orElseThrow(()->new RuntimeException("Category not found with id :"+courseRequestDTO.getCategoryId())));
+                .orElseThrow(()->new CategoryNotFoundException("Category not found with id :"+courseRequestDTO.getCategoryId())));
         return CourseMapper.toResponseDTO(courseRepository.save(course));
     }
 

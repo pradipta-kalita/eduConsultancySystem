@@ -73,6 +73,8 @@ public class User implements CustomUserDetails {
                 .collect(Collectors.toSet());
     }
 
+
+
     @Override
     public String getUsername(){
         return this.email;
@@ -101,5 +103,10 @@ public class User implements CustomUserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    @Override
+    public String getFullname() {
+        return this.firstName+ " " + this.lastName;
     }
 }

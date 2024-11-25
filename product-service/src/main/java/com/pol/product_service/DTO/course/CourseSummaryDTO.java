@@ -13,4 +13,5 @@ public class CourseSummaryDTO {
     private String title;
     private String summary;
     private BigDecimal price;
+    private String instructor;
 }

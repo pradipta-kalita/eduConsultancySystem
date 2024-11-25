@@ -1,0 +1,24 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:mysql://localhost:3306/users
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  test:
+    database:
+      replace: none # Prevents replacing the MySQL database with an in-memory database
+logging:
+  level:
+    org:
+      springframework: DEBUG
+
+

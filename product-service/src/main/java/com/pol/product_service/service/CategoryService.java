@@ -3,6 +3,7 @@ package com.pol.product_service.service;
 import com.pol.product_service.DTO.category.CategoryRequestDTO;
 import com.pol.product_service.DTO.category.CategoryResponseDTO;
 import com.pol.product_service.entity.Category;
+import com.pol.product_service.exceptions.customExceptions.CategoryNotFoundException;
 import com.pol.product_service.mapper.CategoryMapper;
 import com.pol.product_service.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
@@ -27,26 +28,23 @@ public class CategoryService {
     }
 
     public CategoryResponseDTO updateCategory(UUID id, CategoryRequestDTO categoryRequestDTO){
-        if(!categoryRepository.existsById(id)){
-            throw new RuntimeException("Category not found with id : "+id);
-        }
-        Category category = categoryRepository.findById(id).orElseThrow(()->new RuntimeException("Category not found with id : "+id));
+        Category category = categoryRepository.findById(id).orElseThrow(()->new CategoryNotFoundException("Category not found with id : "+id));
         category.setName(categoryRequestDTO.getName());
         category.setSummary(categoryRequestDTO.getSummary());
         return CategoryMapper.toResponseDTO(categoryRepository.save(category));
     }
 
     public Category getCategoryById(UUID id){
-        return categoryRepository.findById(id).orElseThrow(()->new RuntimeException("Category not found with id : "+id));
+        return categoryRepository.findById(id).orElseThrow(()->new CategoryNotFoundException("Category not found with id : "+id));
     }
 
     public List<CategoryResponseDTO> getAllCategories(){
-        return categoryRepository.findAll().stream().map(CategoryMapper::toResponseDTO).toList();
+        return categoryRepository.getAllCategories();
     }
 
     @Transactional
     public void deleteCategoryById(UUID id){
-        Category category = categoryRepository.findById(id).orElseThrow(()->new RuntimeException("Category not found with id : "+id));
+        Category category = categoryRepository.findById(id).orElseThrow(()->new CategoryNotFoundException("Category not found with id : "+id));
         category.getCourses().forEach(course -> course.setCategory(null));
         categoryRepository.deleteById(id);
     }
