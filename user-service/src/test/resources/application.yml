@@ -3,16 +3,15 @@ spring:
     config:
       enabled: false
   datasource:
-    url: jdbc:mysql://localhost:3306/users
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    properties:
+    url: jdbc:h2:mem:test_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: password
+    driver-class-name: org.h2.Driver
+    jpa:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
+        ddl-auto: create-drop
+      database-platform: org.hibernate.dialect.H2Dialect
+      show-sql: true
   test:
     database:
       replace: none # Prevents replacing the MySQL database with an in-memory database

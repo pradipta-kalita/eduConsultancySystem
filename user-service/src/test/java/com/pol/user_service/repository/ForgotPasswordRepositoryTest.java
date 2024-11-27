@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class ForgotPasswordRepositoryTest {
 
     @Autowired
@@ -36,6 +35,8 @@ class ForgotPasswordRepositoryTest {
                 .id(UUID.randomUUID())
                 .firstName("John")
                 .lastName("Doe")
+                .username("johndoe")
+                .password("password12")
                 .email("john.doe@example.com")
                 .build();
         userRepository.saveAndFlush(user);

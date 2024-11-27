@@ -17,7 +17,7 @@ spring:
         cors-configurations:
           '[/**]': # Apply to all routes
             allowedOrigins:
-              - "http://example.com"  # Replace with allowed origin(s)
+              - "127.0.0.1 "  # Replace with allowed origin(s)
             allowedMethods:
               - "GET"
               - "POST"

@@ -59,13 +59,10 @@ class AuthFilterServiceTest {
     @Test
     @DisplayName("Should not authenticate when Authorization header does not start with Bearer")
     void givenInvalidAuthorizationHeader_whenFilterInvoked_thenDoNothing() throws Exception {
-        // Arrange
         when(request.getHeader("Authorization")).thenReturn("InvalidHeader");
 
-        // Act
         invokeDoFilterInternal(request, response, filterChain);
 
-        // Assert
         verify(jwtService, never()).extractUsername(any());
         verify(filterChain).doFilter(request, response);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
@@ -74,7 +71,6 @@ class AuthFilterServiceTest {
     @Test
     @DisplayName("Should authenticate valid JWT and set SecurityContext")
     void givenValidJwt_whenFilterInvoked_thenAuthenticateUser() throws Exception {
-        // Arrange
         String jwt = "valid.jwt.token";
         String username = "testUser";
         CustomUserDetails userDetails = mock(CustomUserDetails.class);
@@ -85,10 +81,8 @@ class AuthFilterServiceTest {
         when(jwtService.isTokenValid(jwt, userDetails)).thenReturn(true);
         when(userDetails.getAuthorities()).thenReturn(null);
 
-        // Act
         invokeDoFilterInternal(request, response, filterChain);
 
-        // Assert
         ArgumentCaptor<UsernamePasswordAuthenticationToken> captor = ArgumentCaptor.forClass(UsernamePasswordAuthenticationToken.class);
         verify(filterChain).doFilter(request, response);
 
@@ -101,7 +95,6 @@ class AuthFilterServiceTest {
     @Test
     @DisplayName("Should not authenticate when JWT is invalid")
     void givenInvalidJwt_whenFilterInvoked_thenDoNothing() throws Exception {
-        // Arrange
         String jwt = "invalid.jwt.token";
         String username = "testUser";
         CustomUserDetails userDetails = mock(CustomUserDetails.class);
@@ -111,10 +104,8 @@ class AuthFilterServiceTest {
         when(userDetailsService.loadUserByUsername(username)).thenReturn(userDetails);
         when(jwtService.isTokenValid(jwt, userDetails)).thenReturn(false);
 
-        // Act
         invokeDoFilterInternal(request, response, filterChain);
 
-        // Assert
         verify(filterChain).doFilter(request, response);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
@@ -122,17 +113,14 @@ class AuthFilterServiceTest {
     @Test
     @DisplayName("Should not authenticate when SecurityContext already has authentication")
     void givenAlreadyAuthenticated_whenFilterInvoked_thenDoNothing() throws Exception {
-        // Arrange
         String jwt = "valid.jwt.token";
         UsernamePasswordAuthenticationToken authenticationToken = mock(UsernamePasswordAuthenticationToken.class);
 
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
         when(request.getHeader("Authorization")).thenReturn("Bearer " + jwt);
 
-        // Act
         invokeDoFilterInternal(request, response, filterChain);
 
-        // Assert
         verify(jwtService, never()).extractUsername(any());
         verify(filterChain).doFilter(request, response);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isEqualTo(authenticationToken);
