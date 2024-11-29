@@ -37,13 +37,13 @@ public class TagsServiceImpl implements TagsService {
     }
 
     @Override
-    public TagSummaryDTO updateTagById(UUID id, TagRequestDTO tagRequestDTO) {
+    public TagResponseDTO updateTagById(UUID id, TagRequestDTO tagRequestDTO) {
         if(!tagsRepository.existsById(id)){
             throw new EntityNotFound("Tag not found with id: "+id);
         };
         Tags tag= tagsRepository.findById(id).orElseThrow(()-> new EntityNotFound("Tag not found with id: "+id)); // make a custom query to not load all the blogs
         tag.setTagName(tagRequestDTO.getTagName());
-        return TagsMapper.toSummaryDTO(tagsRepository.save(tag));
+        return TagsMapper.toResponseDTO(tagsRepository.save(tag));
     }
 
     @Override

@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public interface TagsService {
     TagResponseDTO createTag(TagRequestDTO tagRequestDTO);
-    TagSummaryDTO updateTagById(UUID id , TagRequestDTO tagRequestDTO);
+    TagResponseDTO updateTagById(UUID id , TagRequestDTO tagRequestDTO);
     TagPageResponseDTO getBlogsByTagId(UUID id, int page, int size, String sortBy, String order);
     void deleteTagById(UUID id);
     List<TagSummaryDTO> getAllTags();

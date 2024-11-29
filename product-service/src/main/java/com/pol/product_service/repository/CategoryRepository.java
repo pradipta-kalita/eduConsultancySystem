@@ -13,7 +13,7 @@ import java.util.UUID;
 public interface CategoryRepository extends JpaRepository<Category, UUID> {
 
     @Query(
-            "SELECT new com.pol.product_service.DTO.category.CategoryResponseDTO(cat.id, cat.name, cat.slug, cat.summary "+
+            "SELECT new com.pol.product_service.DTO.category.CategoryResponseDTO(cat.id, cat.name, cat.slug, cat.summary) "+
                     "FROM Category cat"
     )
     List<CategoryResponseDTO> getAllCategories();
