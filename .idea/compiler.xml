@@ -9,6 +9,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="config-server" />
         <module name="payment-service" />
+        <module name="engagement-service" />
         <module name="email-service" />
         <module name="api-gateway" />
         <module name="product-service" />
@@ -29,6 +30,7 @@
       <module name="blog-service" options="-parameters" />
       <module name="config-server" options="-parameters" />
       <module name="email-service" options="-parameters" />
+      <module name="engagement-service" options="-parameters" />
       <module name="openfeign-produces" options="-parameters" />
       <module name="openfeign-test" options="-parameters" />
       <module name="payment-service" options="-parameters" />

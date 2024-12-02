@@ -17,6 +17,8 @@ import com.pol.user_service.exception.customExceptions.OTPExpiredException;
 import com.pol.user_service.exception.customExceptions.TooManyAttemptsException;
 import com.pol.user_service.exception.customExceptions.UserNotFoundException;
 import com.pol.user_service.schema.avro.ForgotPasswordEvent;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +40,9 @@ public class EmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
     private final KafkaTemplate<String,Object> kafkaTemplate;
+
+    @Value("${jwt.expiration}")
+    private long jwtExpiration;
 
     public EmailService(UserRepository userRepository,
                         ForgotPasswordRepository forgotPasswordRepository,
@@ -82,7 +87,7 @@ public class EmailService {
 
 
     @Transactional
-    public AuthResponseDTO verifyOTP(VerifyOtpDTO verifyOtpDTO) {
+    public AuthResponseDTO verifyOTP(VerifyOtpDTO verifyOtpDTO,HttpServletResponse response) {
         User user = userRepository.findByEmail(verifyOtpDTO.getEmail())
                 .orElseThrow(() -> new UserNotFoundException("User not found with email address: " + verifyOtpDTO.getEmail()));
 
@@ -113,10 +118,22 @@ public class EmailService {
         var accessToken = jwtService.generateToken(user);
         var refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
+        addAccessTokenToCookie(response,accessToken);
         return AuthResponseDTO.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken.getRefreshToken())
                 .build();
+    }
+
+    private void addAccessTokenToCookie(HttpServletResponse response, String accessToken) {
+        int cookieExpiryTimeInSeconds = (int) (jwtExpiration/1000);
+        Cookie cookie = new Cookie("accessToken", accessToken);
+        cookie.setHttpOnly(true); // Make the cookie HttpOnly
+//        cookie.setSecure(true); // Ensure the cookie is sent over HTTPS
+        cookie.setPath("/"); // Cookie available for the entire domain
+        cookie.setMaxAge(cookieExpiryTimeInSeconds); // Expiration time in seconds (1 hour)
+//        cookie.setDomain("yourdomain.com"); // Adjust domain if needed
+        response.addCookie(cookie); // Add the cookie to the response
     }
 
 

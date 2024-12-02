@@ -2,9 +2,11 @@ package com.pol.api_gateway.config;
 
 import com.pol.api_gateway.exception.JwtExceptions;
 import com.pol.api_gateway.service.JwtService;
+import jakarta.ws.rs.core.Cookie;
 import org.apache.http.HttpHeaders;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
@@ -25,12 +27,18 @@ public class JwtAuthorizationFilter implements GatewayFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        List<HttpCookie> cookies = exchange.getRequest().getCookies().get("accessToken");
+
+        if (cookies == null || cookies.isEmpty()) {
             throw new JwtExceptions("Unauthorized: Token is missing or invalid");
         }
 
-        String token = authHeader.substring(7);
+        String token = cookies.get(0).getValue();  // Get the value of the accessToken cookie
+
+        if (token == null) {
+            throw new JwtExceptions("Unauthorized: Token is missing");
+        }
+
         if (jwtService.isTokenExpired(token)) {
             throw new JwtExceptions("JWT token is expired");
         }

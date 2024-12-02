@@ -10,6 +10,7 @@ import com.pol.user_service.auth.service.AuthService;
 import com.pol.user_service.auth.service.JwtService;
 import com.pol.user_service.auth.service.RefreshTokenService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,16 +30,16 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDTO> register(@RequestBody @Valid RegisterRequestDTO registerRequestDTO,
-                                                    HttpServletRequest request
+                                                    HttpServletResponse response
                                                    ){
-        return ResponseEntity.ok(authService.register(registerRequestDTO));
+        return ResponseEntity.ok(authService.register(registerRequestDTO,response));
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@RequestBody @Valid LoginRequestDTO loginRequestDTO,
-                                                 HttpServletRequest request
+                                                 HttpServletResponse response
                                                  ){
-        return ResponseEntity.ok(authService.login(loginRequestDTO));
+        return ResponseEntity.ok(authService.login(loginRequestDTO,response));
     }
 
     @PostMapping("/refresh")

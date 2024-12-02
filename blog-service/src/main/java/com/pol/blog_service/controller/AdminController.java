@@ -24,6 +24,12 @@ public class AdminController {
         this.tagsService = tagsService;
     }
 
+    @GetMapping("/blogs/user")
+    public ResponseEntity<String> index(@RequestHeader("X-User-Id") String userId,
+                                        @RequestHeader("X-User-Name") String username){
+        return ResponseEntity.ok("User id: "+userId+" . User name: "+username);
+    }
+
     @PostMapping("/blogs")
     public ResponseEntity<BlogResponseDTO> createBlog(@RequestBody @Valid BlogRequestDTO blogRequestDTO,
                                                       @RequestHeader("X-User-Id") String userId,
