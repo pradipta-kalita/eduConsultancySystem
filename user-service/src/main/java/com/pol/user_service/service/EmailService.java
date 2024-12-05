@@ -5,56 +5,43 @@ import com.pol.user_service.auth.dto.EmailRequestDTO;
 import com.pol.user_service.auth.dto.VerifyOtpDTO;
 import com.pol.user_service.auth.model.ForgotPassword;
 import com.pol.user_service.auth.model.User;
+import com.pol.user_service.auth.model.UserRole;
 import com.pol.user_service.auth.repository.ForgotPasswordRepository;
 import com.pol.user_service.auth.repository.UserRepository;
-import com.pol.user_service.auth.service.AuthService;
+import com.pol.user_service.auth.service.GenerateCookies;
 import com.pol.user_service.auth.service.JwtService;
 import com.pol.user_service.auth.service.RefreshTokenService;
-import com.pol.user_service.config.KafkaConfig;
 import com.pol.user_service.constants.KafkaTopics;
 import com.pol.user_service.exception.customExceptions.InvalidOTPException;
 import com.pol.user_service.exception.customExceptions.OTPExpiredException;
 import com.pol.user_service.exception.customExceptions.TooManyAttemptsException;
 import com.pol.user_service.exception.customExceptions.UserNotFoundException;
 import com.pol.user_service.schema.avro.ForgotPasswordEvent;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Date;
 import java.util.Random;
+import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class EmailService {
     private final UserRepository userRepository;
     private final ForgotPasswordRepository forgotPasswordRepository;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final GenerateCookies generateCookies;
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
     private final KafkaTemplate<String,Object> kafkaTemplate;
-
-    @Value("${jwt.expiration}")
-    private long jwtExpiration;
-
-    public EmailService(UserRepository userRepository,
-                        ForgotPasswordRepository forgotPasswordRepository,
-                        JwtService jwtService,
-                        RefreshTokenService refreshTokenService,
-                        KafkaTemplate<String, Object> kafkaTemplate) {
-        this.userRepository = userRepository;
-        this.forgotPasswordRepository = forgotPasswordRepository;
-        this.jwtService = jwtService;
-        this.refreshTokenService = refreshTokenService;
-        this.kafkaTemplate = kafkaTemplate;
-    }
 
     @Value("${jwt.forgot-expiration}")
     private long forgotPasswordExpiration;
@@ -118,22 +105,15 @@ public class EmailService {
         var accessToken = jwtService.generateToken(user);
         var refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
-        addAccessTokenToCookie(response,accessToken);
-        return AuthResponseDTO.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken.getRefreshToken())
-                .build();
-    }
+        generateCookies.addAccessTokenToCookie(response,accessToken);
+        generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
+        Set<UserRole> roles = user.getRoles();
+        String roleName = roles.iterator().next().getRoleName();
 
-    private void addAccessTokenToCookie(HttpServletResponse response, String accessToken) {
-        int cookieExpiryTimeInSeconds = (int) (jwtExpiration/1000);
-        Cookie cookie = new Cookie("accessToken", accessToken);
-        cookie.setHttpOnly(true); // Make the cookie HttpOnly
-//        cookie.setSecure(true); // Ensure the cookie is sent over HTTPS
-        cookie.setPath("/"); // Cookie available for the entire domain
-        cookie.setMaxAge(cookieExpiryTimeInSeconds); // Expiration time in seconds (1 hour)
-//        cookie.setDomain("yourdomain.com"); // Adjust domain if needed
-        response.addCookie(cookie); // Add the cookie to the response
+        return AuthResponseDTO.builder()
+                .role(roleName)
+                .username(user.getActualUsername())
+                .build();
     }
 
 

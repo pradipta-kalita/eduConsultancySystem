@@ -10,11 +10,9 @@ import com.pol.user_service.constants.KafkaTopics;
 import com.pol.user_service.exception.customExceptions.DatabaseAccessException;
 import com.pol.user_service.exception.customExceptions.UserAlreadyExists;
 import com.pol.user_service.schema.avro.UserRegisteredEvent;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -28,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -40,12 +39,10 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserRoleService userRoleService;
     private final RefreshTokenService refreshTokenService;
+    private final GenerateCookies generateCookies;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
     private final KafkaTemplate<String, Object> kafkaTemplate;
-
-    @Value("${jwt.expiration}")
-    private long jwtExpiration;
 
     public AuthResponseDTO register(RegisterRequestDTO registerRequestDTO,HttpServletResponse response) {
         // Check for duplicate email
@@ -94,13 +91,16 @@ public class AuthService {
             var accessToken = jwtService.generateToken(savedUser);
             var refreshToken = refreshTokenService.createRefreshToken(savedUser.getEmail());
 
-            addAccessTokenToCookie(response, accessToken);
+            generateCookies.addAccessTokenToCookie(response, accessToken);
+            generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
             // Return response
-            return AuthResponseDTO.builder()
-                    .accessToken(accessToken)
-                    .refreshToken(refreshToken.getRefreshToken())
-                    .build();
+            Set<UserRole> roles = user.getRoles();
+            String roleName = roles.iterator().next().getRoleName();
 
+            return AuthResponseDTO.builder()
+                    .role(roleName)
+                    .username(user.getActualUsername())
+                    .build();
         } catch (DataIntegrityViolationException e) {
             logger.error("User registration failed: Duplicate email or username detected", e);
             throw new UserAlreadyExists("A user with this email or username already exists.");
@@ -112,7 +112,6 @@ public class AuthService {
             throw new DatabaseAccessException("Unable to save user due to a database error.");
         }
     }
-
 
     public AuthResponseDTO login(LoginRequestDTO loginRequestDTO,HttpServletResponse response){
         authenticationManager.authenticate(
@@ -129,23 +128,14 @@ public class AuthService {
         var accessToken = jwtService.generateToken(user);
         var refreshToken = refreshTokenService.createRefreshToken(loginRequestDTO.getEmail());
 
-        addAccessTokenToCookie(response, accessToken);
+        generateCookies.addAccessTokenToCookie(response, accessToken);
+        generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
+        Set<UserRole> roles = user.getRoles();
+        String roleName = roles.iterator().next().getRoleName();
 
         return AuthResponseDTO.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken.getRefreshToken())
+                .role(roleName)
+                .username(user.getActualUsername())
                 .build();
     }
-
-    private void addAccessTokenToCookie(HttpServletResponse response, String accessToken) {
-        int cookieExpiryTimeInSeconds = (int) (jwtExpiration/1000);
-        Cookie cookie = new Cookie("accessToken", accessToken);
-        cookie.setHttpOnly(true); // Make the cookie HttpOnly
-//        cookie.setSecure(true); // Ensure the cookie is sent over HTTPS
-        cookie.setPath("/"); // Cookie available for the entire domain
-        cookie.setMaxAge(cookieExpiryTimeInSeconds); // Expiration time in seconds (1 hour)
-//        cookie.setDomain("yourdomain.com"); // Adjust domain if needed
-        response.addCookie(cookie); // Add the cookie to the response
-    }
-
 }

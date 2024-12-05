@@ -6,7 +6,6 @@ import com.pol.user_service.auth.repository.RefreshTokenRepository;
 import com.pol.user_service.auth.repository.UserRepository;
 import com.pol.user_service.exception.customExceptions.RefreshTokenExpiredException;
 import com.pol.user_service.exception.customExceptions.RefreshTokenNotFound;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
