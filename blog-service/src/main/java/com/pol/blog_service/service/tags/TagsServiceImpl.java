@@ -5,7 +5,6 @@ import com.pol.blog_service.dto.tags.TagPageResponseDTO;
 import com.pol.blog_service.dto.tags.TagRequestDTO;
 import com.pol.blog_service.dto.tags.TagResponseDTO;
 import com.pol.blog_service.dto.tags.TagSummaryDTO;
-import com.pol.blog_service.entity.Blog;
 import com.pol.blog_service.entity.Tags;
 import com.pol.blog_service.exception.customExceptions.EntityNotFound;
 import com.pol.blog_service.mapper.TagsMapper;
@@ -18,7 +17,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 @Service

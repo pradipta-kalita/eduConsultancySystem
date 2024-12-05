@@ -1,7 +1,6 @@
 package com.pol.blog_service.dto.tags;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 

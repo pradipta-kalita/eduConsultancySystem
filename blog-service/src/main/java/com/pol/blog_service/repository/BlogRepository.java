@@ -1,13 +1,11 @@
 package com.pol.blog_service.repository;
 
 
-import com.pol.blog_service.dto.blog.BlogResponseDTO;
 import com.pol.blog_service.dto.blog.BlogSummaryDTO;
 import com.pol.blog_service.entity.Blog;
 import com.pol.blog_service.entity.BlogStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
