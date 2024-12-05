@@ -21,5 +21,6 @@ public class BlogResponseDTO {
     private String publishedAt;
     private String author;
     private UUID authorId;
+    @Builder.Default
     private Set<TagSummaryDTO> tags= new HashSet<>();
 }
