@@ -2,6 +2,7 @@ package com.pol.engagement_service.mapper;
 
 import com.pol.engagement_service.dto.contact.ContactusRequestDTO;
 import com.pol.engagement_service.dto.contact.ContactusResponseDTO;
+import com.pol.engagement_service.dto.contact.ContactusSummaryDTO;
 import com.pol.engagement_service.entity.ContactUs;
 
 public class ContactusMapper {
@@ -25,4 +26,5 @@ public class ContactusMapper {
         contactusResponseDTO.setPhoneNumber(contactUs.getPhoneNumber());
         return contactusResponseDTO;
     }
+
 }

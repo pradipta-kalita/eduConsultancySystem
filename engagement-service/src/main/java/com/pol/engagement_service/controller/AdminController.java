@@ -1,6 +1,5 @@
 package com.pol.engagement_service.controller;
 
-import com.pol.engagement_service.dto.ResponseDTO;
 import com.pol.engagement_service.dto.contact.ContactPageResponseDTO;
 import com.pol.engagement_service.dto.contact.ContactusResponseDTO;
 import com.pol.engagement_service.dto.feedback.FeedbackPageResponseDTO;
@@ -36,23 +35,14 @@ public class AdminController {
     }
 
     @GetMapping("/feedbacks/{id}")
-    public ResponseEntity<ResponseDTO<FeedbackResponseDTO>> getFeedbackById(UUID id){
+    public ResponseEntity<FeedbackResponseDTO> getFeedbackById( @PathVariable  UUID id){
         FeedbackResponseDTO response = feedbackService.getFeedbackById(id);
-        return ResponseEntity.ok(ResponseDTO.<FeedbackResponseDTO>builder()
-                .data(response)
-                .message("Feedback has been deleted")
-                .success(true)
-                .build());
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/feedbacks/{id}")
-    public ResponseEntity<ResponseDTO<Void>> deleteFeedbackById(UUID id){
+    public void deleteFeedbackById(@PathVariable  UUID id){
         feedbackService.deleteFeedback(id);
-        return ResponseEntity.ok(ResponseDTO.<Void>builder()
-                        .data(null)
-                        .message("Feedback has been deleted")
-                        .success(true)
-                .build());
     }
 
     @GetMapping("/contactus")
@@ -66,22 +56,13 @@ public class AdminController {
     }
 
     @GetMapping("/contactus/{id}")
-    public ResponseEntity<ResponseDTO<ContactusResponseDTO>> getContactUsById(UUID id){
+    public ResponseEntity<ContactusResponseDTO> getContactUsById(@PathVariable  UUID id){
         ContactusResponseDTO response = contactusService.getContactUsById(id);
-        return ResponseEntity.ok(ResponseDTO.<ContactusResponseDTO>builder()
-                .data(response)
-                .message("Feedback has been deleted")
-                .success(true)
-                .build());
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/contactus/{id}")
-    public ResponseEntity<ResponseDTO<Void>> deleteContactUsById(UUID id){
+    public void deleteContactUsById(@PathVariable  UUID id){
         contactusService.deleteContactUsById(id);
-        return ResponseEntity.ok(ResponseDTO.<Void>builder()
-                .data(null)
-                .message("Contact us has been deleted")
-                .success(true)
-                .build());
     }
 }

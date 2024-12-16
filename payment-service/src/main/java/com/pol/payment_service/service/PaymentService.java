@@ -3,8 +3,10 @@ package com.pol.payment_service.service;
 import com.pol.payment_service.client.ProductFeignClient;
 import com.pol.payment_service.dto.CoursePriceDTO;
 import com.pol.payment_service.dto.PaymentRequestDTO;
-import com.pol.payment_service.dto.PaymentResponse;
 import com.pol.payment_service.entity.Payment;
+import com.pol.payment_service.exceptions.PaymentNotFoundException;
+import com.pol.payment_service.exceptions.PaymentProcessingException;
+import com.pol.payment_service.exceptions.ProductNotFoundException;
 import com.pol.payment_service.mapper.PaymentMapper;
 import com.pol.payment_service.repository.PaymentRepository;
 import com.razorpay.Order;
@@ -38,42 +40,65 @@ public class PaymentService {
     private String keySecret;
 
 
-    public com.pol.payment_service.entity.Payment createOrder(PaymentRequestDTO paymentRequestDTO) throws RazorpayException {
-        if(paymentRequestDTO.getProductId()==null){
-            throw new RuntimeException("Please provide product id");
+    public Payment createOrder(PaymentRequestDTO paymentRequestDTO) throws RazorpayException {
+        if (paymentRequestDTO.getProductId() == null) {
+            throw new IllegalArgumentException("Product ID must be provided.");
         }
+
         UUID productId = paymentRequestDTO.getProductId();
-        CoursePriceDTO coursePriceDTO = productFeignClient.getCoursePriceById(productId);
-        if(coursePriceDTO==null){
-            throw new RuntimeException("Product not found with id : "+productId+" in payment service.");
+        CoursePriceDTO coursePriceDTO;
+        try {
+            coursePriceDTO = productFeignClient.getCoursePriceById(productId);
+        } catch (Exception e) {
+            throw new ProductNotFoundException("Failed to fetch product details for ID: " + productId, e);
         }
+
+        if (coursePriceDTO == null || coursePriceDTO.getPrice() == null) {
+            throw new ProductNotFoundException("Product not found with ID: " + productId);
+        }
+
         JSONObject options = new JSONObject();
         options.put("amount", coursePriceDTO.getPrice().multiply(new BigDecimal(100)));
         options.put("currency", "INR");
         options.put("receipt", UUID.randomUUID().toString());
 
-        Order order = razorpay.orders.create(options);
+        Order order;
+        try {
+            order = razorpay.orders.create(options);
+        } catch (RazorpayException e) {
+            throw new PaymentProcessingException("Failed to create Razorpay order", e);
+        }
+
         Payment payment = PaymentMapper.toEntity(order);
-        payment.setProductId(paymentRequestDTO.getProductId());
+        payment.setProductId(productId);
         payment.setUserId(UUID.randomUUID());
         payment.setCreatedAt(LocalDateTime.now());
         paymentRepository.save(payment);
+
         return payment;
     }
 
-    public String updateOrder(Map<String,String> paymentDetails) throws RazorpayException {
-        String razorpay_payment_id = paymentDetails.get("razorpay_payment_id");
-        String razorpay_order_id = paymentDetails.get("razorpay_order_id");
-        String razorpay_signature = paymentDetails.get("razorpay_signature");
+    public String verifyPayment(Map<String, String> paymentDetails) throws RazorpayException {
+        String razorpayPaymentId = paymentDetails.get("razorpay_payment_id");
+        String razorpayOrderId = paymentDetails.get("razorpay_order_id");
+        String razorpaySignature = paymentDetails.get("razorpay_signature");
 
-        if(!paymentRepository.existsById(UUID.fromString(razorpay_order_id))){
-            return "ORDER DOESN'T EXIST";
+        if (!paymentRepository.existsById(UUID.fromString(razorpayOrderId))) {
+            throw new PaymentNotFoundException("Order ID not found: " + razorpayOrderId);
         }
-        JSONObject options = new JSONObject(paymentDetails);
-        boolean verified = Utils.verifyPaymentSignature(options,keySecret);
-        if(verified){
-            return "Successful";
+
+        JSONObject options = new JSONObject();
+        options.put("razorpay_payment_id", razorpayPaymentId);
+        options.put("razorpay_order_id", razorpayOrderId);
+        options.put("razorpay_signature", razorpaySignature);
+
+        boolean isValid;
+        try {
+            isValid = Utils.verifyPaymentSignature(options, keySecret);
+        } catch (RazorpayException e) {
+            throw new PaymentProcessingException("Signature verification failed", e);
         }
-        return "Failed payment";
+
+        return isValid ? "Successful" : "Failed";
     }
 }

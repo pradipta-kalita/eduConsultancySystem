@@ -59,7 +59,7 @@ public class BlogServiceImpl implements BlogService{
 
     @Override
     public BlogResponseDTO getBlogById(UUID id){
-        Blog blog = blogRepository.findByIdAndStatusWithTags(id,BlogStatus.PUBLISHED).orElseThrow(()->new EntityNotFound("Blog not found with id: "+id));
+        Blog blog = blogRepository.findById(id).orElseThrow(()->new EntityNotFound("Blog not found with id: "+id));
         System.out.println(blog);
         return BlogMapper.toResponseDTO(blog);
     }

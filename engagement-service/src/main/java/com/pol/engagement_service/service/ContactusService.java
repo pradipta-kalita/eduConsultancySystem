@@ -3,6 +3,7 @@ package com.pol.engagement_service.service;
 import com.pol.engagement_service.dto.contact.ContactPageResponseDTO;
 import com.pol.engagement_service.dto.contact.ContactusRequestDTO;
 import com.pol.engagement_service.dto.contact.ContactusResponseDTO;
+import com.pol.engagement_service.dto.contact.ContactusSummaryDTO;
 import com.pol.engagement_service.entity.ContactUs;
 import com.pol.engagement_service.entity.Feedback;
 import com.pol.engagement_service.mapper.ContactusMapper;
@@ -47,16 +48,15 @@ public class ContactusService {
             sort= Sort.by(order.equalsIgnoreCase("asc")?Sort.Order.asc(sortFields[i]):Sort.Order.desc(sortFields[i]));
         }
         Pageable pageable = PageRequest.of(page,size,sort);
-        Page<ContactUs> contactUsPage =contactusRepository.findAll(pageable);
+        Page<ContactusSummaryDTO> contactusSummaryDTOPage =contactusRepository.getAllContactusList(pageable);
         return ContactPageResponseDTO.builder()
-                .success(true)
-                .data(contactUsPage.getContent().stream().map(ContactusMapper::toResponseDTO).toList())
-                .totalElements(contactUsPage.getTotalElements())
-                .totalPages(contactUsPage.getTotalPages())
-                .pageSize(contactUsPage.getSize())
-                .currentPage(contactUsPage.getNumber())
-                .hasNext(contactUsPage.hasNext())
-                .hasPrevious(contactUsPage.hasPrevious())
+                .list(contactusSummaryDTOPage.getContent())
+                .totalElements(contactusSummaryDTOPage.getTotalElements())
+                .totalPages(contactusSummaryDTOPage.getTotalPages())
+                .pageSize(contactusSummaryDTOPage.getSize())
+                .currentPage(contactusSummaryDTOPage.getNumber())
+                .hasNext(contactusSummaryDTOPage.hasNext())
+                .hasPrevious(contactusSummaryDTOPage.hasPrevious())
                 .build();
     }
 }

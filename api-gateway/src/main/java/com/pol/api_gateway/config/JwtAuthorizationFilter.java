@@ -27,18 +27,12 @@ public class JwtAuthorizationFilter implements GatewayFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        List<HttpCookie> cookies = exchange.getRequest().getCookies().get("accessToken");
-
-        if (cookies == null || cookies.isEmpty()) {
+        String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             throw new JwtExceptions("Unauthorized: Token is missing or invalid");
         }
 
-        String token = cookies.get(0).getValue();  // Get the value of the accessToken cookie
-
-        if (token == null) {
-            throw new JwtExceptions("Unauthorized: Token is missing");
-        }
-
+        String token = authHeader.substring(7);
         if (jwtService.isTokenExpired(token)) {
             throw new JwtExceptions("JWT token is expired");
         }

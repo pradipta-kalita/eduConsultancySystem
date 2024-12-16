@@ -3,7 +3,7 @@ package com.pol.engagement_service.service;
 import com.pol.engagement_service.dto.feedback.FeedbackPageResponseDTO;
 import com.pol.engagement_service.dto.feedback.FeedbackRequestDTO;
 import com.pol.engagement_service.dto.feedback.FeedbackResponseDTO;
-import com.pol.engagement_service.entity.Feedback;
+import com.pol.engagement_service.dto.feedback.FeedbackSummaryDTO;
 import com.pol.engagement_service.mapper.FeedbackMapper;
 import com.pol.engagement_service.repository.FeedbackRepository;
 import org.springframework.data.domain.Page;
@@ -46,10 +46,9 @@ public class FeedbackService {
             sort= Sort.by(order.equalsIgnoreCase("asc")?Sort.Order.asc(sortFields[i]):Sort.Order.desc(sortFields[i]));
         }
         Pageable pageable = PageRequest.of(page,size,sort);
-        Page<Feedback> feedbackPage =feedbackRepository.findAll(pageable);
+        Page<FeedbackSummaryDTO> feedbackPage =feedbackRepository.getAllFeedbackList(pageable);
         return FeedbackPageResponseDTO.builder()
-                .success(true)
-                .data(feedbackPage.getContent().stream().map(FeedbackMapper::toResponseDTO).toList())
+                .list(feedbackPage.getContent())
                 .currentPage(feedbackPage.getNumber())
                 .totalPages(feedbackPage.getTotalPages())
                 .totalElements(feedbackPage.getTotalElements())

@@ -91,13 +91,12 @@ public class AuthService {
             var accessToken = jwtService.generateToken(savedUser);
             var refreshToken = refreshTokenService.createRefreshToken(savedUser.getEmail());
 
-            generateCookies.addAccessTokenToCookie(response, accessToken);
             generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
-            // Return response
             Set<UserRole> roles = user.getRoles();
             String roleName = roles.iterator().next().getRoleName();
 
             return AuthResponseDTO.builder()
+                    .accessToken(accessToken)
                     .role(roleName)
                     .username(user.getActualUsername())
                     .build();
@@ -128,12 +127,12 @@ public class AuthService {
         var accessToken = jwtService.generateToken(user);
         var refreshToken = refreshTokenService.createRefreshToken(loginRequestDTO.getEmail());
 
-        generateCookies.addAccessTokenToCookie(response, accessToken);
         generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
         Set<UserRole> roles = user.getRoles();
         String roleName = roles.iterator().next().getRoleName();
 
         return AuthResponseDTO.builder()
+                .accessToken(accessToken)
                 .role(roleName)
                 .username(user.getActualUsername())
                 .build();

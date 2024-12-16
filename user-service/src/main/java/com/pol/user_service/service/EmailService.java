@@ -105,12 +105,12 @@ public class EmailService {
         var accessToken = jwtService.generateToken(user);
         var refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
-        generateCookies.addAccessTokenToCookie(response,accessToken);
         generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
         Set<UserRole> roles = user.getRoles();
         String roleName = roles.iterator().next().getRoleName();
 
         return AuthResponseDTO.builder()
+                .accessToken(accessToken)
                 .role(roleName)
                 .username(user.getActualUsername())
                 .build();
