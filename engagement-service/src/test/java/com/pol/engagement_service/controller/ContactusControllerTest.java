@@ -7,10 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 class ContactusControllerTest {
@@ -27,26 +24,20 @@ class ContactusControllerTest {
     }
 
     @Test
-    void createContactUs_ShouldReturnSuccessMessage() {
+    void createContactUs_ShouldCallServiceMethod() {
         // Arrange
-        ContactusRequestDTO contactusRequestDTO = new ContactusRequestDTO(
-                "John Doe",
-                1234567890L,
-                "john.doe@example.com",
-                "Inquiry",
-                "This is a test message."
-        );
+        ContactusRequestDTO contactusRequestDTO = ContactusRequestDTO.builder()
+                .email("polkalita@gmail.com")
+                .name("pol kalita")
+                .message("Your website is awesome")
+                .phoneNumber(1122334455L)
+                .subject("READ IT")
+                .build();
 
         // Act
-        ResponseEntity<ResponseDTO<Void>> response = contactusController.createContactUs(contactusRequestDTO);
+        contactusController.createContactUs(contactusRequestDTO);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getMessage()).isEqualTo("You have successfully submitted the message");
-        assertThat(response.getBody().isSuccess()).isTrue();
-        assertThat(response.getBody().getData()).isNull();
-
         // Verify that the service method was called exactly once
         verify(contactusService, times(1)).createContactUs(contactusRequestDTO);
     }

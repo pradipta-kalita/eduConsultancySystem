@@ -8,6 +8,8 @@ import java.util.UUID;
 public class FeedbackResponseDTO {
     private UUID id;
     private String name;
+    private int rating;
     private String email;
     private String feedback;
+    private String createdAt;
 }

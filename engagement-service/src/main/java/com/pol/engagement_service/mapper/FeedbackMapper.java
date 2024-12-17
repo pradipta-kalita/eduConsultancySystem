@@ -10,6 +10,7 @@ public class FeedbackMapper {
         feedback.setFeedback(feedbackRequestDTO.getFeedback());
         feedback.setName(feedbackRequestDTO.getName());
         feedback.setEmail(feedbackRequestDTO.getEmail());
+        feedback.setRating(feedbackRequestDTO.getRating());
         return feedback;
     }
 
@@ -19,6 +20,8 @@ public class FeedbackMapper {
         feedbackResponseDTO.setName(feedback.getName());
         feedbackResponseDTO.setEmail(feedback.getEmail());
         feedbackResponseDTO.setFeedback(feedback.getFeedback());
+        feedbackResponseDTO.setRating(feedback.getRating());
+        feedbackResponseDTO.setCreatedAt(feedback.getCreatedAt().toString());
         return feedbackResponseDTO;
     }
 }

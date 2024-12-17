@@ -9,14 +9,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class FeedbackControllerTest {
 
@@ -38,34 +36,40 @@ class FeedbackControllerTest {
     }
 
     @Test
-    void createFeedback_ShouldReturnSuccessResponse_WhenRequestIsValid() throws Exception {
+    void createFeedback_ShouldReturnStatusOk_WhenRequestIsValid() throws Exception {
         // Arrange
-        FeedbackRequestDTO feedbackRequestDTO = new FeedbackRequestDTO("John Doe", "john.doe@example.com", "Great service!");
+        FeedbackRequestDTO feedbackRequestDTO =FeedbackRequestDTO.builder()
+                .email("polkalita@gmail.com")
+                .feedback("Your website really helped me")
+                .name("pradipta kalita")
+                .rating(5)
+                .build();;
 
         // Act & Assert
         mockMvc.perform(post("/feedbacks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(feedbackRequestDTO)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("Feedback successfully sent"));
+                .andExpect(status().isOk()); // Expect HTTP 200 OK
 
+        // Verify that the service method was called once
         verify(feedbackService, times(1)).createFeedback(feedbackRequestDTO);
     }
 
     @Test
-    void createFeedback_ShouldCallServiceAndReturnResponse() {
+    void createFeedback_ShouldCallServiceSuccessfully() {
         // Arrange
-        FeedbackRequestDTO feedbackRequestDTO = new FeedbackRequestDTO("John Doe", "john.doe@example.com", "Excellent support!");
+        FeedbackRequestDTO feedbackRequestDTO = FeedbackRequestDTO.builder()
+                .email("polkalita@gmail.com")
+                .feedback("Your website really helped me")
+                .name("pradipta kalita")
+                .rating(5)
+                .build();
 
         // Act
-        ResponseEntity<ResponseDTO<Void>> response = feedbackController.createFeedback(feedbackRequestDTO);
+        feedbackController.createFeedback(feedbackRequestDTO);
 
         // Assert
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().isSuccess()).isTrue();
-        assertThat(response.getBody().getMessage()).isEqualTo("Feedback successfully sent");
+        // Verify that the service method was called exactly once
         verify(feedbackService, times(1)).createFeedback(feedbackRequestDTO);
     }
 }

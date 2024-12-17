@@ -14,7 +14,7 @@ import java.util.UUID;
 public interface FeedbackRepository extends JpaRepository<Feedback, UUID> {
 
     @Query(
-            "SELECT new com.pol.engagement_service.dto.feedback.FeedbackSummaryDTO(f.id, f.name, f.email, f.feedback) " +
+            "SELECT new com.pol.engagement_service.dto.feedback.FeedbackSummaryDTO(f.id, f.name, f.rating, f.email, f.summary, CAST(f.createdAt AS string)) " +
                     "FROM Feedback f"
     )
     Page<FeedbackSummaryDTO> getAllFeedbackList(Pageable pageable);

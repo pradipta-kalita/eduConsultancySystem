@@ -14,7 +14,7 @@ import java.util.UUID;
 public interface ContactusRepository extends JpaRepository<ContactUs, UUID> {
 
     @Query(
-            "SELECT new com.pol.engagement_service.dto.contact.ContactusSummaryDTO(c.id, c.name, c.subject) " +
+            "SELECT new com.pol.engagement_service.dto.contact.ContactusSummaryDTO(c.id, c.name, c.subject, CAST(c.createdAt AS string)) " +
                     "FROM ContactUs c"
     )
     Page<ContactusSummaryDTO> getAllContactusList(Pageable pageable);

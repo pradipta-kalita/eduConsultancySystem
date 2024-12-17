@@ -15,4 +15,5 @@ public class ContactusSummaryDTO {
     private UUID id;
     private String name;
     private String subject;
+    private String createdAt;
 }
