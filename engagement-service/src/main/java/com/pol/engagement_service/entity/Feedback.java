@@ -57,7 +57,7 @@ public class Feedback {
     private void updateFeedbackSummary() {
         if (this.feedback != null) {
             this.summary = this.feedback.length() > 200
-                    ? this.feedback.substring(0, 200) + "..."
+                    ? this.feedback.substring(0, 197) + "..."
                     : this.feedback;
         } else {
             this.summary = "";
