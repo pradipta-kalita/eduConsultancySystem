@@ -8,6 +8,7 @@ import com.pol.payment_service.entity.Payment;
 import com.pol.payment_service.exceptions.ProductNotFoundException;
 import com.pol.payment_service.service.PaymentService;
 import com.razorpay.RazorpayException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/payments")
-@CrossOrigin(origins = "${cors.allowed.origins:http://localhost:5173}", methods = {RequestMethod.GET, RequestMethod.POST})
 public class PaymentController {
 
     private final PaymentService paymentService;
@@ -35,10 +35,10 @@ public class PaymentController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ApiResponse<Payment>> createOrder(@RequestBody @Valid PaymentRequestDTO paymentRequestDTO) {
+    public ResponseEntity<ApiResponse<String>> createOrder(@RequestBody @Valid PaymentRequestDTO paymentRequestDTO, @RequestHeader("X-User-Id") String userId) {
         try {
-            Payment payment = paymentService.createOrder(paymentRequestDTO);
-            return ResponseEntity.ok(new ApiResponse<>("SUCCESS", "Order created successfully", payment));
+            String orderId = paymentService.createOrder(paymentRequestDTO,userId);
+            return ResponseEntity.ok(new ApiResponse<>("SUCCESS", "Order created successfully", orderId));
         } catch (RazorpayException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse<>("FAILURE", "Order creation failed", null));

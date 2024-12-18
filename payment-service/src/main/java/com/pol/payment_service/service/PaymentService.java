@@ -1,6 +1,7 @@
 package com.pol.payment_service.service;
 
 import com.pol.payment_service.client.ProductFeignClient;
+import com.pol.payment_service.constants.KafkaTopics;
 import com.pol.payment_service.dto.CoursePriceDTO;
 import com.pol.payment_service.dto.PaymentRequestDTO;
 import com.pol.payment_service.entity.Payment;
@@ -9,12 +10,16 @@ import com.pol.payment_service.exceptions.PaymentProcessingException;
 import com.pol.payment_service.exceptions.ProductNotFoundException;
 import com.pol.payment_service.mapper.PaymentMapper;
 import com.pol.payment_service.repository.PaymentRepository;
+import com.pol.payment_service.schema.avro.CoursePurchasedEvent;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
 import com.razorpay.RazorpayException;
 import com.razorpay.Utils;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 
@@ -29,18 +34,21 @@ public class PaymentService {
     private final RazorpayClient razorpay;
     private final PaymentRepository paymentRepository;
     private final ProductFeignClient productFeignClient;
+    private final KafkaTemplate<String,Object> kafkaTemplate;
+    private static final Logger logger = LoggerFactory.getLogger(PaymentService.class);
 
-    public PaymentService(RazorpayClient razorpay, PaymentRepository paymentRepository, ProductFeignClient productFeignClient) {
+    public PaymentService(RazorpayClient razorpay, PaymentRepository paymentRepository, ProductFeignClient productFeignClient, KafkaTemplate<String, Object> kafkaTemplate) {
         this.razorpay = razorpay;
         this.paymentRepository = paymentRepository;
         this.productFeignClient = productFeignClient;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Value("${razorpay.key_secret}")
     private String keySecret;
 
 
-    public Payment createOrder(PaymentRequestDTO paymentRequestDTO) throws RazorpayException {
+    public String createOrder(PaymentRequestDTO paymentRequestDTO,String userId) throws RazorpayException {
         if (paymentRequestDTO.getProductId() == null) {
             throw new IllegalArgumentException("Product ID must be provided.");
         }
@@ -71,11 +79,24 @@ public class PaymentService {
 
         Payment payment = PaymentMapper.toEntity(order);
         payment.setProductId(productId);
-        payment.setUserId(UUID.randomUUID());
+        payment.setUserId(UUID.fromString(userId));
         payment.setCreatedAt(LocalDateTime.now());
         paymentRepository.save(payment);
 
-        return payment;
+        CoursePurchasedEvent coursePurchasedEvent = new CoursePurchasedEvent();
+        coursePurchasedEvent.setOrderId(payment.getId());
+        coursePurchasedEvent.setAmount(payment.getAmount().toString());
+        coursePurchasedEvent.setCurrency(payment.getCurrency());
+        coursePurchasedEvent.setUserName(userId);
+        coursePurchasedEvent.setProduct(payment.getProductId().toString());
+        coursePurchasedEvent.setTime(LocalDateTime.now().toString());
+        try {
+            kafkaTemplate.send(KafkaTopics.CoursePurchasedEvent, coursePurchasedEvent);
+        } catch (Exception kafkaException) {
+            logger.error("Failed to publish course purchased event to Kafka", kafkaException);
+        }
+
+        return payment.getId();
     }
 
     public String verifyPayment(Map<String, String> paymentDetails) throws RazorpayException {

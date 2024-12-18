@@ -7,19 +7,14 @@ import com.pol.payment_service.entity.Payment;
 import com.pol.payment_service.exceptions.PaymentNotFoundException;
 import com.pol.payment_service.exceptions.ProductNotFoundException;
 import com.pol.payment_service.repository.PaymentRepository;
-import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
-import com.razorpay.RazorpayException;
-import com.razorpay.Utils;
-import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 
-import java.math.BigDecimal;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -55,7 +50,7 @@ class PaymentServiceTest {
         when(productFeignClient.getCoursePriceById(productId)).thenReturn(null);
 
         // Act & Assert
-        assertThrows(ProductNotFoundException.class, () -> paymentService.createOrder(paymentRequestDTO));
+        assertThrows(ProductNotFoundException.class, () -> paymentService.createOrder(paymentRequestDTO,UUID.randomUUID().toString()));
     }
 
 
