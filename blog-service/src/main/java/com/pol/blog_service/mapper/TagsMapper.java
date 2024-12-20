@@ -10,7 +10,7 @@ import com.pol.blog_service.entity.Tags;
 public class TagsMapper {
     public static Tags toEntity(TagRequestDTO tagRequestDTO){
         return Tags.builder()
-                .tagName(tagRequestDTO.getTagName())
+                .tagName(tagRequestDTO.getTagname())
                 .build();
     }
 

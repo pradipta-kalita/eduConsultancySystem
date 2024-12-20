@@ -114,8 +114,8 @@ class AdminControllerTest {
     @Test
     void createTag_ShouldReturnTagResponseDTO() {
         // Arrange
-        TagRequestDTO tagRequestDTO = TagRequestDTO.builder().tagName("Technology").build();
-        TagResponseDTO tagResponseDTO = TagResponseDTO.builder().id(UUID.randomUUID()).tagName(tagRequestDTO.getTagName()).build();
+        TagRequestDTO tagRequestDTO = TagRequestDTO.builder().tagname("Technology").build();
+        TagResponseDTO tagResponseDTO = TagResponseDTO.builder().id(UUID.randomUUID()).tagName(tagRequestDTO.getTagname()).build();
 
         when(tagsService.createTag(tagRequestDTO)).thenReturn(tagResponseDTO);
 
@@ -125,7 +125,7 @@ class AdminControllerTest {
         // Assert
         assertThat(response.getStatusCodeValue()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getTagName()).isEqualTo(tagRequestDTO.getTagName());
+        assertThat(response.getBody().getTagName()).isEqualTo(tagRequestDTO.getTagname());
         verify(tagsService, times(1)).createTag(tagRequestDTO);
     }
 

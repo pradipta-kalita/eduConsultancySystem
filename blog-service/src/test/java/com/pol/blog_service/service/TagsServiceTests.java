@@ -49,7 +49,7 @@ public class TagsServiceTests {
         // Given
         String tagName = "Technology";
         TagRequestDTO requestDTO = TagRequestDTO.builder()
-                .tagName(tagName)
+                .tagname(tagName)
                 .build();
         Tags mockSavedTag = Tags.builder()
                 .id(UUID.randomUUID())
@@ -80,7 +80,7 @@ public class TagsServiceTests {
     void givenIdAndRequestDTO_whenUpdateById_thenReturnTagResponseDTO() {
         // Given
         UUID id = UUID.randomUUID();
-        TagRequestDTO requestDTO = TagRequestDTO.builder().tagName("UpdatedTag").build();
+        TagRequestDTO requestDTO = TagRequestDTO.builder().tagname("UpdatedTag").build();
         Tags existingTag = Tags.builder().id(id).tagName("OldTag").build();
         Tags updatedTag = Tags.builder().id(id).tagName("UpdatedTag").build();
         TagResponseDTO summaryDTO = TagResponseDTO.builder().id(id).tagName("UpdatedTag").build();

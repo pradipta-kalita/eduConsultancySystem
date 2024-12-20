@@ -31,7 +31,9 @@ public class TagsServiceImpl implements TagsService {
 
     @Override
     public TagResponseDTO createTag(TagRequestDTO tagRequestDTO) {
-        return TagsMapper.toResponseDTO(tagsRepository.save(TagsMapper.toEntity(tagRequestDTO)));
+        Tags tagEntity = TagsMapper.toEntity(tagRequestDTO);
+        System.out.println(tagEntity);
+        return TagsMapper.toResponseDTO(tagsRepository.save(tagEntity));
     }
 
     @Override
@@ -40,7 +42,7 @@ public class TagsServiceImpl implements TagsService {
             throw new EntityNotFound("Tag not found with id: "+id);
         };
         Tags tag= tagsRepository.findById(id).orElseThrow(()-> new EntityNotFound("Tag not found with id: "+id)); // make a custom query to not load all the blogs
-        tag.setTagName(tagRequestDTO.getTagName());
+        tag.setTagName(tagRequestDTO.getTagname());
         return TagsMapper.toResponseDTO(tagsRepository.save(tag));
     }
 
