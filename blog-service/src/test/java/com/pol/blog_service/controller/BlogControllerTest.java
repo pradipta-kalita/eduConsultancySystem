@@ -2,6 +2,7 @@ package com.pol.blog_service.controller;
 
 import com.pol.blog_service.dto.blog.BlogPageResponseDTO;
 import com.pol.blog_service.dto.blog.BlogResponseDTO;
+import com.pol.blog_service.entity.BlogStatus;
 import com.pol.blog_service.service.blog.BlogService;
 import com.pol.blog_service.utils.AppConstants;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +70,7 @@ class BlogControllerTest {
         int size = 10;
         String sortBy = AppConstants.SORT_BY_BLOG_PUBLISHED_AT;
         String order = AppConstants.ORDER;
+        String status = AppConstants.STATUS;
 
         BlogPageResponseDTO mockResponse = BlogPageResponseDTO.builder()
                 .blogs(Collections.emptyList())
@@ -76,17 +78,18 @@ class BlogControllerTest {
                 .totalElements(0)
                 .build();
 
-        when(blogService.getAllBlogs(page, size, sortBy, order)).thenReturn(mockResponse);
+
+        when(blogService.getAllBlogs(page, size, sortBy, order,BlogStatus.PUBLISHED)).thenReturn(mockResponse);
 
         // Act
-        ResponseEntity<BlogPageResponseDTO> response = blogController.getAllBlogs(page, size, sortBy, order);
+        ResponseEntity<BlogPageResponseDTO> response = blogController.getAllBlogs(page, size, sortBy, order,status);
 
         // Assert
         assertThat(response.getStatusCodeValue()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getTotalPages()).isEqualTo(1);
         assertThat(response.getBody().getTotalElements()).isEqualTo(0);
-        verify(blogService, times(1)).getAllBlogs(page, size, sortBy, order);
+        verify(blogService, times(1)).getAllBlogs(page, size, sortBy, order,BlogStatus.PUBLISHED);
     }
 
     @Test

@@ -1,15 +1,19 @@
 package com.pol.blog_service.controller;
 
+import com.pol.blog_service.dto.blog.BlogPageResponseDTO;
 import com.pol.blog_service.dto.blog.BlogRequestDTO;
 import com.pol.blog_service.dto.blog.BlogResponseDTO;
 import com.pol.blog_service.dto.tags.TagRequestDTO;
 import com.pol.blog_service.dto.tags.TagResponseDTO;
+import com.pol.blog_service.entity.BlogStatus;
 import com.pol.blog_service.service.blog.BlogService;
 import com.pol.blog_service.service.tags.TagsService;
+import com.pol.blog_service.utils.AppConstants;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -24,10 +28,19 @@ public class AdminController {
         this.tagsService = tagsService;
     }
 
-    @GetMapping("/blogs/user")
-    public ResponseEntity<String> index(@RequestHeader("X-User-Id") String userId,
-                                        @RequestHeader("X-User-Name") String username){
-        return ResponseEntity.ok("User id: "+userId+" . User name: "+username);
+    @GetMapping("/blogs")
+    public ResponseEntity<BlogPageResponseDTO> getAllBlogs(
+            @RequestParam(defaultValue = AppConstants.PAGE,required = false) int page,
+            @RequestParam(defaultValue = AppConstants.SIZE,required = false) int size,
+            @RequestParam(defaultValue = AppConstants.SORT_BY_BLOG_PUBLISHED_AT,required = false) String sortBy,
+            @RequestParam(defaultValue = AppConstants.ORDER,required = false) String order,
+            @RequestParam(defaultValue = "",required = false) String status
+            ){
+        if(Objects.equals(status, "")){
+            return ResponseEntity.ok(blogService.getAllBlogs(page,size,sortBy,order,null));
+        }
+        BlogStatus blogStatus = BlogStatus.valueOf(status.toUpperCase());
+        return ResponseEntity.ok(blogService.getAllBlogs(page,size,sortBy,order,blogStatus));
     }
 
     @PostMapping("/blogs")
@@ -35,6 +48,11 @@ public class AdminController {
                                                       @RequestHeader("X-User-Id") String userId,
                                                       @RequestHeader("X-User-Name") String username){
         return ResponseEntity.ok(blogService.createBlog(blogRequestDTO,userId,username));
+    }
+
+    @GetMapping("/blogs/{id}")
+    public ResponseEntity<BlogResponseDTO> getBlogById(@PathVariable UUID id){
+        return ResponseEntity.ok(blogService.getBlogById(id));
     }
 
     @PutMapping("/blogs/{id}")

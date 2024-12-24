@@ -47,10 +47,11 @@ public interface BlogRepository extends JpaRepository<Blog, UUID> {
 
     @Query(
             "SELECT new com.pol.blog_service.dto.blog.BlogSummaryDTO(b.id, b.title, b.publishedAt, b.summary, b.status, b.author, b.authorId) " +
-            "FROM Blog b " +
-            "WHERE b.status= com.pol.blog_service.entity.BlogStatus.PUBLISHED"
+                    "FROM Blog b " +
+                    "WHERE (:status IS NULL OR b.status = :status)"
     )
-    Page<BlogSummaryDTO> findAllBlogSummary(Pageable pageable);
+    Page<BlogSummaryDTO> findBlogsByStatus(@Param("status") BlogStatus status, Pageable pageable);
+
 
 
     @Query("SELECT b FROM Blog b JOIN FETCH b.tags WHERE b.id = :blogId AND b.status = :status")

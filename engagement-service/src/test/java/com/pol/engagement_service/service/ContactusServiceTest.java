@@ -16,6 +16,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +40,7 @@ class ContactusServiceTest {
         MockitoAnnotations.openMocks(this);
 
         // Set up a test ContactUs entity
-        contactUs = new ContactUs(UUID.randomUUID(), "John Doe", 1234567890L, "john@example.com", "Test Subject", "Test message");
+        contactUs = new ContactUs(UUID.randomUUID(), "John Doe", 1234567890L, "john@example.com", "Test Subject", "Test message", LocalDateTime.now());
 
         // Set up a test ContactusRequestDTO
         contactusRequestDTO = new ContactusRequestDTO();

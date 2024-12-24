@@ -36,13 +36,14 @@ public class Blog {
 
     private UUID authorId;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "blog_tags",
             joinColumns = @JoinColumn(name = "blog_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
     private Set<Tags> tags;
+
 
     @Column(updatable = false)
     private LocalDateTime publishedAt;

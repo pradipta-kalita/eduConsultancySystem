@@ -33,20 +33,7 @@ class AdminControllerTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
     }
-
-    @Test
-    void index_ShouldReturnUserDetails() {
-        // Arrange
-        String userId = UUID.randomUUID().toString();
-        String username = "testUser";
-
-        // Act
-        ResponseEntity<String> response = adminController.index(userId, username);
-
-        // Assert
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody()).isEqualTo("User id: " + userId + " . User name: " + username);
-    }
+    
 
     @Test
     void createBlog_ShouldReturnBlogResponseDTO() {

@@ -1,6 +1,7 @@
 package com.pol.blog_service.dto.blog;
 
 import com.pol.blog_service.dto.tags.TagSummaryDTO;
+import com.pol.blog_service.entity.BlogStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,6 +22,7 @@ public class BlogResponseDTO {
     private String publishedAt;
     private String author;
     private UUID authorId;
+    private BlogStatus status;
     @Builder.Default
     private Set<TagSummaryDTO> tags= new HashSet<>();
 }

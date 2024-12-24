@@ -23,6 +23,7 @@ public class BlogMapper {
                 .author(blog.getAuthor())
                 .authorId(blog.getAuthorId())
                 .publishedAt(blog.getPublishedAt().toString())
+                .status(blog.getStatus())
                 .tags(blog.getTags().stream().map(TagsMapper::toSummaryDTO).collect(Collectors.toSet()))
                 .build();
     }
