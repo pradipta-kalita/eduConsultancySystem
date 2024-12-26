@@ -44,6 +44,12 @@ public class CourseService {
                         ()->new CourseNotFoundException("Course not found with id : "+id)));
     }
 
+    public AdminCourseResponseDTO getCourseByIdForAdmin(UUID id){
+        return CourseMapper.toAdminCourseResponseDTO(courseRepository.findById(id).orElseThrow(
+                ()-> new CourseNotFoundException("Course not found with id : "+id)
+        ));
+    }
+
     public CoursePriceDTO getCoursePriceById(UUID id){
         return courseRepository.getCoursePriceById(id);
     }

@@ -1,5 +1,6 @@
 package com.pol.product_service.mapper;
 
+import com.pol.product_service.DTO.course.AdminCourseResponseDTO;
 import com.pol.product_service.DTO.course.CourseRequestDTO;
 import com.pol.product_service.DTO.course.CourseResponseDTO;
 import com.pol.product_service.entity.Category;
@@ -28,6 +29,18 @@ public class CourseMapper {
                 .instructor(course.getInstructor())
                 .instructorId(course.getInstructorId())
                 .category(course.getCategory()==null?null:CategoryMapper.toResponseDTO(course.getCategory()))
+                .build();
+    }
+
+    public static AdminCourseResponseDTO toAdminCourseResponseDTO(Course course){
+        return AdminCourseResponseDTO.builder()
+                .id(course.getId())
+                .title(course.getTitle())
+                .description(course.getDescription())
+                .summary(course.getSummary())
+                .price(course.getPrice())
+                .category(course.getCategory()==null?null:CategoryMapper.toResponseDTO(course.getCategory()))
+                .status(course.getStatus())
                 .build();
     }
 }

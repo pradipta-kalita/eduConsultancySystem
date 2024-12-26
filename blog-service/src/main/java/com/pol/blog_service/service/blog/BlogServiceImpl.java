@@ -47,30 +47,24 @@ public class BlogServiceImpl implements BlogService{
 
     @Override
     public BlogResponseDTO updateBlog(BlogRequestDTO blogRequestDTO, UUID id, String userId) {
-        // Fetch the blog by ID
         Blog blog = blogRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFound("Blog not found with id: " + id));
 
-        // Ensure the user is authorized to update this blog
         if (!UUID.fromString(userId).equals(blog.getAuthorId())) {
             throw new UnauthorizedActionException("You are not authorized to update this blog.");
         }
 
-        // Update the blog's properties
         blog.setTitle(blogRequestDTO.getTitle());
         blog.setContent(blogRequestDTO.getContent());
         blog.setStatus(blogRequestDTO.getStatus());
 
-        // Disassociate the old tags before associating new ones
         blog.getTags().forEach(tag -> tag.getBlogs().remove(blog)); // Remove this blog from each tag
         blog.setTags(new HashSet<>(tagsRepository.findAllById(blogRequestDTO.getTagIds())));
 
-        // If the blog's status is published, set the publish date
         if (blogRequestDTO.getStatus() == BlogStatus.PUBLISHED) {
             blog.setPublishedAt(LocalDateTime.now());
         }
 
-        // Save and return the updated blog
         return BlogMapper.toResponseDTO(blogRepository.save(blog));
     }
 
