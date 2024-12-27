@@ -30,12 +30,10 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.Random;
 import java.util.Set;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class EmailService {
-
     private final UserRepository userRepository;
     private final ForgotPasswordRepository forgotPasswordRepository;
     private final JwtService jwtService;
@@ -43,82 +41,72 @@ public class EmailService {
     private final GenerateCookies generateCookies;
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String,Object> kafkaTemplate;
 
     @Value("${jwt.forgot-expiration}")
     private long forgotPasswordExpiration;
 
+
     public String verifyEmailAndSendOTP(EmailRequestDTO emailRequestDTO) {
-        User user = userRepository.findByEmail(emailRequestDTO.getEmail())
-                .orElseThrow(() -> new UserNotFoundException("User not found with email address: " + emailRequestDTO.getEmail()));
+        User user = userRepository.findByEmail(emailRequestDTO.getEmail()).orElseThrow(()->
+                new UserNotFoundException("User not found with email address : "+
+                        emailRequestDTO.getEmail()));
 
         Integer otp = otpGenerator();
         ForgotPassword forgotPasswordObj = ForgotPassword.builder()
                 .otp(otp)
-                .expirationTime(new Date(System.currentTimeMillis() + forgotPasswordExpiration))
+                .expirationTime(new Date((System.currentTimeMillis()+forgotPasswordExpiration)))
                 .user(user)
-                .attempts(0) // Ensure attempts are initialized to 0
                 .build();
         forgotPasswordRepository.save(forgotPasswordObj);
 
-        ForgotPasswordEvent forgotPasswordEvent = new ForgotPasswordEvent();
-        forgotPasswordEvent.setEmail(user.getEmail());
-        forgotPasswordEvent.setOtp(otp.toString());
-        forgotPasswordEvent.setName(user.getFirstName() + " " + user.getLastName());
-
+        ForgotPasswordEvent newForgotPasswordEvent = new ForgotPasswordEvent();
+        newForgotPasswordEvent.setEmail(user.getEmail());
+        newForgotPasswordEvent.setOtp(otp.toString());
+        newForgotPasswordEvent.setName(user.getFirstName()+" "+user.getLastName());
         try {
-            kafkaTemplate.send(KafkaTopics.ForgotPasswordTopic, forgotPasswordEvent);
+            kafkaTemplate.send(KafkaTopics.ForgotPasswordTopic, newForgotPasswordEvent);
         } catch (Exception kafkaException) {
             logger.error("Failed to publish forgot password event to Kafka", kafkaException);
         }
         return "Email sent for verification";
     }
 
+
     @Transactional
-    public AuthResponseDTO verifyOTP(VerifyOtpDTO verifyOtpDTO, HttpServletResponse response) {
+    public AuthResponseDTO verifyOTP(VerifyOtpDTO verifyOtpDTO,HttpServletResponse response) {
         User user = userRepository.findByEmail(verifyOtpDTO.getEmail())
                 .orElseThrow(() -> new UserNotFoundException("User not found with email address: " + verifyOtpDTO.getEmail()));
 
-        UUID forgotPasswordId = user.getForgotPassword().getId();
-        ForgotPassword forgotPasswordObj = forgotPasswordRepository.findById(forgotPasswordId).orElseThrow(()->
-                new OTPExpiredException("OTP expired. request a new one."));
+        ForgotPassword forgotPasswordObj = user.getForgotPassword();
         if (forgotPasswordObj == null) {
-            throw new InvalidOTPException("No OTP request found for the provided email.");
+            throw new InvalidOTPException("The provided OTP or email is incorrect or you haven't requested for an OTP yet. Please check your details and try again.");
         }
 
         if (forgotPasswordObj.getExpirationTime().before(Date.from(Instant.now()))) {
-            logger.warn("OTP expired for email: {}", verifyOtpDTO.getEmail());
-            user.setForgotPassword(null); // Remove the OTP association
-            userRepository.save(user);
+            forgotPasswordRepository.deleteById(forgotPasswordObj.getId());
             throw new OTPExpiredException("OTP has expired. Please request a new one.");
         }
 
+        if (forgotPasswordObj.getAttempts() >= 3) {
+            System.out.println("Too Many Attempts. Current Attempts: " + forgotPasswordObj.getAttempts());
+            forgotPasswordRepository.deleteById(forgotPasswordObj.getId());
+            throw new TooManyAttemptsException("Too many attempts. Please request a new OTP.");
+        }
 
         if (!forgotPasswordObj.getOtp().equals(verifyOtpDTO.getOtp())) {
-            System.out.println(forgotPasswordObj.getAttempts()+" TOTAL ATTEMPTS BEFORE");
             forgotPasswordObj.setAttempts(forgotPasswordObj.getAttempts() + 1);
-            ForgotPassword newForgotPasswordObj = forgotPasswordRepository.save(forgotPasswordObj);
-            userRepository.save(user);
-            System.out.println(newForgotPasswordObj.getAttempts()+" TOTAL ATTEMPTS AFTER");
-//            if (newForgotPasswordObj.getAttempts() >= 3) {
-//                logger.warn("Too many OTP attempts for email: {}", verifyOtpDTO.getEmail());
-//                user.setForgotPassword(null); // Remove the OTP association
-//                userRepository.save(user);
-//                throw new TooManyAttemptsException("Too many attempts. Please request a new OTP.");
-//            }
-            logger.warn("Invalid OTP attempt for email: {}", verifyOtpDTO.getEmail());
+            forgotPasswordRepository.save(forgotPasswordObj);
             throw new InvalidOTPException("Invalid OTP for email: " + verifyOtpDTO.getEmail());
         }
 
-        // OTP is valid
-        System.out.println("THIS IS GETTING EXECUTED");
-        user.setForgotPassword(null); // Remove OTP after successful verification
+        user.setForgotPassword(null);
         userRepository.save(user);
 
-        String accessToken = jwtService.generateToken(user);
+        var accessToken = jwtService.generateToken(user);
         var refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
-        generateCookies.addRefreshTokenToCookie(response, refreshToken.getRefreshToken());
+        generateCookies.addRefreshTokenToCookie(response,refreshToken.getRefreshToken());
         Set<UserRole> roles = user.getRoles();
         String roleName = roles.iterator().next().getRoleName();
 
@@ -129,8 +117,9 @@ public class EmailService {
                 .build();
     }
 
-    private Integer otpGenerator() {
+
+    private Integer otpGenerator(){
         Random random = new Random();
-        return random.nextInt(900_000) + 100_000; // Generate 6-digit OTP
+        return random.nextInt(100_000,999_999);
     }
 }
